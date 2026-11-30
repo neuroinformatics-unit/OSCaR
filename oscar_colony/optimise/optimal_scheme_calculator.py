@@ -277,7 +277,6 @@ def _optimise_n_matings(
             f"{optimised_result.message}"
         )
 
-    # Add both ways round of a scheme together (e.g. hom x het, het x hom).
     # Output number of matings are forced to be whole numbers
     # (with integrality=1 option above), but are still returned as floats,
     # so convert to true int(). Pairings with 0 matings are left out, to make
