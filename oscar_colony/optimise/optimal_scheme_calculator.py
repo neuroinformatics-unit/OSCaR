@@ -251,8 +251,12 @@ def _optimise_n_matings(
             for _, male, female in pairings:
                 females.append(int(female == genotype))
                 males.append(int(male == genotype))
-            stock_limits.append(LinearConstraint(males, ub=stock.n_males, lb=0))
-            stock_limits.append(LinearConstraint(females, ub=stock.n_females, lb=0))
+            stock_limits.append(
+                LinearConstraint(males, ub=stock.n_males, lb=0)
+            )
+            stock_limits.append(
+                LinearConstraint(females, ub=stock.n_females, lb=0)
+            )
 
     # By default milp has bounds of 0-infinity for variables (i.e. the
     # n_matings) so no need to specify further here.
