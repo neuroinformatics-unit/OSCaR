@@ -236,14 +236,14 @@ def _optimise_n_matings(
                 n_per_genotype.get(genotype, 0) * proportion_of_sex[sex]
             )
 
-    constraints = LinearConstraint(
+    required_n_constraints = LinearConstraint(
         A=constraint_coefficients,
         lb=constraint_lower_limits,
         ub=np.inf,  # no upper limit on values
     )
 
     # matings can't use more males / females of a genotype than are in stock
-    stock_limits = []
+    stock_constraints = []
     if available_breeding_stock is not None:
         for genotype, stock in available_breeding_stock.items():
             females = []
@@ -251,10 +251,10 @@ def _optimise_n_matings(
             for _, male, female in pairings:
                 females.append(int(female == genotype))
                 males.append(int(male == genotype))
-            stock_limits.append(
+            stock_constraints.append(
                 LinearConstraint(males, ub=stock.n_males, lb=0)
             )
-            stock_limits.append(
+            stock_constraints.append(
                 LinearConstraint(females, ub=stock.n_females, lb=0)
             )
 
@@ -263,7 +263,7 @@ def _optimise_n_matings(
     optimised_result = milp(
         objective_coefficients,
         integrality=1,  # returned values for n of matings must be integers
-        constraints=[constraints, *stock_limits],
+        constraints=[required_n_constraints, *stock_constraints],
         options={"mip_rel_gap": 0},
     )
 
