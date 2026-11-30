@@ -97,7 +97,8 @@ def _optimise_n_matings(
     parts: the decision variables (the number of matings for each male x
     female pairing of a breeding scheme),
     the objective function (the surplus to minimise) and the constraints
-    (that the final result must meet the given required_genotypes).
+    (that the final result must meet the given required_genotypes and -
+    optionally - the given stock).
 
     The objective function is:
     total_surplus =
@@ -117,6 +118,15 @@ def _optimise_n_matings(
 
     sum(n_of_genotype_offspring_per_mating * proportion_female *
     n_matings_per_scheme) >= required_n_females_for_genotype
+
+    If available_breeding_stock is given, there are also two constraints per
+    genotype in stock, so that matings never use more breeders than are
+    available. Each mating uses one male and one female, so these are of form:
+    sum(n_matings_per_pairing using a male of genotype)
+      <= n_males_in_stock_for_genotype
+
+    sum(n_matings_per_pairing using a female of genotype)
+      <= n_females_in_stock_for_genotype
 
     Note: the solution given isn't guaranteed to be unique. There may be
     multiple combinations of different breeding schemes that result in the
