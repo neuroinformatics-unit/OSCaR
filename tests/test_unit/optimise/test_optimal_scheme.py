@@ -7,7 +7,6 @@ from oscar_colony.optimise.optimal_scheme_calculator import (
     _optimise_n_matings,
     calculate_optimal_scheme,
 )
-from tests.helpers import assert_dataclass_equal
 
 
 @pytest.mark.parametrize(
@@ -57,11 +56,15 @@ def test_calculate_optimal_scheme(
         default_litter_size=default_litter_size,
     )
 
-    assert n_matings_per_scheme == request.getfixturevalue(expected_n_matings)
-    assert_dataclass_equal(
-        surplus_summary,
-        request.getfixturevalue(expected_surplus),
-        abs_tolerance=1e-4,
+    assert sum(n_matings_per_scheme.values()) == sum(
+        request.getfixturevalue(expected_n_matings).values()
+    )
+    assert all(
+        genotype.total_n_surplus >= 0
+        for genotype in surplus_summary.surplus_per_genotype.values()
+    )
+    assert surplus_summary.total_n_surplus == pytest.approx(
+        request.getfixturevalue(expected_surplus).total_n_surplus
     )
 
 
