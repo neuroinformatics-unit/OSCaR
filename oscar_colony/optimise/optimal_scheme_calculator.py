@@ -4,6 +4,7 @@ from scipy.optimize import LinearConstraint, milp
 from oscar_colony.breeding_scheme import (
     BreedingScheme,
     Genotype,
+    SexedGenotypePairing,
 )
 from oscar_colony.historical_stats import LineStatistics
 from oscar_colony.optimise.estimate_offspring import (
@@ -169,10 +170,12 @@ def _optimise_n_matings(
     # can result in a different solution being returned.
     required_genotypes = sorted(list(required_n_per_genotype.keys()))
 
-    # Currently with stock there is one variable per male x female pairing, so
-    # stock can be counted by sex.
+    # Without stock, each pairing is a breeding scheme. Since stock is finite
+    # when specified, the output is given as keys that are used to specify
+    # the sex of the genotyped individual involved in pairing
     if available_breeding_stock is None:
         breeding_schemes = sorted(list(offspring_per_scheme.keys()), key=str)
+        pairings = breeding_schemes
     else:
         breeding_schemes, pairings = _get_pairings_from_breeding_stock(
             available_breeding_stock,
@@ -292,11 +295,10 @@ def _optimise_n_matings(
     # so convert to true int(). Pairings with 0 matings are left out, to make
     # the output easier to read at a glance.
     n_matings_per_scheme: dict[BreedingScheme, int] = {}
-    for scheme, n_matings in zip(breeding_schemes, optimised_result.x):
+    for pairing, n_matings in zip(pairings, optimised_result.x):
         if round(n_matings) == 0:
             continue
-        n_matings_per_scheme.setdefault(scheme, 0)
-        n_matings_per_scheme[scheme] += round(n_matings)
+        n_matings_per_scheme[pairing] = round(n_matings)
 
     return n_matings_per_scheme
 
@@ -349,7 +351,9 @@ def _get_pairings_from_breeding_stock(
                 and scheme in offspring_per_scheme
             ):
                 breeding_schemes.append(scheme)
-                pairings.append((male_genotype, female_genotype))
+                pairings.append(
+                    SexedGenotypePairing(male_genotype, female_genotype)
+                )
 
     if not pairings:
         raise ValueError(
