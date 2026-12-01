@@ -70,8 +70,11 @@ class Genotype(IntEnum):
         return "_".join(genotype_strings)
 
 
-class Pairing(NamedTuple):
-    """A mating of a male genotype with a female genotype."""
+class SexedGenotypePairing(NamedTuple):
+    """
+    Class representing a particular breeding scheme delineated by sex.
+
+    e.g. {male het x female hom: 4, male hom x female het: 4}"""
 
     male: tuple[Genotype, ...]
     female: tuple[Genotype, ...]
