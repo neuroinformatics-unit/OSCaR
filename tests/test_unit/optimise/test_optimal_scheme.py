@@ -2,7 +2,11 @@ from contextlib import nullcontext as does_not_raise
 
 import pytest
 
-from oscar_colony.breeding_scheme import BreedingScheme, Genotype
+from oscar_colony.breeding_scheme import (
+    BreedingScheme,
+    Genotype,
+    SexedGenotypePairing,
+)
 from oscar_colony.historical_stats import LineStatistics
 from oscar_colony.optimise.estimate_offspring import ExpectedOffspring
 from oscar_colony.optimise.optimal_scheme_calculator import (
@@ -116,7 +120,7 @@ def test_optimise_n_matings(
                 (Genotype.HET,): SexSplit(0, 10),
                 (Genotype.HOM,): SexSplit(10, 0),
             },
-            {BreedingScheme("hom", "het"): 8},
+            {SexedGenotypePairing((Genotype.HOM,), (Genotype.HET,)): 8},
             does_not_raise(),
             id="hom males and het females only",
         ),
@@ -144,14 +148,14 @@ def test_optimise_n_matings(
         pytest.param(
             {(Genotype.HET,): 0, (Genotype.HOM,): 20},
             {(Genotype.HOM,): SexSplit(10, 10)},
-            {BreedingScheme("hom", "hom"): 4},
+            {SexedGenotypePairing((Genotype.HOM,), (Genotype.HOM,)): 4},
             does_not_raise(),
             id="only hom breeders, 0 het required",
         ),
         pytest.param(
             {(Genotype.HET,): SexSplit(0, 0), (Genotype.HOM,): 20},
             {(Genotype.HOM,): SexSplit(10, 10)},
-            {BreedingScheme("hom", "hom"): 4},
+            {SexedGenotypePairing((Genotype.HOM,), (Genotype.HOM,)): 4},
             does_not_raise(),
             id="only hom breeders, 0 het of each sex required",
         ),
@@ -161,7 +165,10 @@ def test_optimise_n_matings(
                 (Genotype.HET,): SexSplit(10, 10),
                 (Genotype.HOM,): SexSplit(6, 0),
             },
-            {BreedingScheme("hom", "het"): 6, BreedingScheme("het", "het"): 3},
+            {
+                SexedGenotypePairing((Genotype.HET,), (Genotype.HET,)): 3,
+                SexedGenotypePairing((Genotype.HOM,), (Genotype.HET,)): 6,
+            },
             does_not_raise(),
             id="six hom males",
         ),
@@ -171,7 +178,10 @@ def test_optimise_n_matings(
                 (Genotype.HET,): SexSplit(4, 4),
                 (Genotype.HOM,): SexSplit(4, 4),
             },
-            {BreedingScheme("hom", "het"): 8},
+            {
+                SexedGenotypePairing((Genotype.HET,), (Genotype.HOM,)): 4,
+                SexedGenotypePairing((Genotype.HOM,), (Genotype.HET,)): 4,
+            },
             does_not_raise(),
             id="four of each, both ways",
         ),
