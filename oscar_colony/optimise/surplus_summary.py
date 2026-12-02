@@ -179,7 +179,7 @@ def _initialise_genotype_surplus(
 
 def create_surplus_summary(
     required_n_per_genotype: dict[tuple[Genotype, ...], int | SexSplit],
-    n_matings_per_scheme: dict[BreedingScheme, int],
+    n_matings_per_scheme: dict[BreedingScheme | SexedGenotypePairing, int],
     offspring_per_scheme: dict[BreedingScheme, ExpectedOffspring],
 ) -> SurplusSummary:
     """Create a summary of the total and surplus numbers for the
@@ -191,8 +191,9 @@ def create_surplus_summary(
         Required number of individuals per genotype. Each value is either an
         int (where male / female isn't requested), or a SexSplit of
         (n_males, n_females).
-    n_matings_per_scheme : dict[BreedingScheme, int]
-        Optimal number of matings per breeding scheme
+    n_matings_per_scheme : dict[BreedingScheme | SexedGenotypePairing, int]
+        Optimal number of matings per breeding scheme, or per male x female
+        pairing when breeding stock was given
     offspring_per_scheme : dict[BreedingScheme, ExpectedOffspring]
         The estimated number of offspring produced per mating of each
         breeding scheme
