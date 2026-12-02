@@ -175,6 +175,12 @@ def test_generate_breeding_schemes(n_mutations, expected_schemes):
     [
         pytest.param(
             (Genotype.WT,),
+            (Genotype.WT,),
+            {(Genotype.WT,): 1},
+            id="WT x WT",
+        ),
+        pytest.param(
+            (Genotype.WT,),
             (Genotype.HET,),
             {(Genotype.WT,): 0.5, (Genotype.HET,): 0.5},
             id="WT x HET",
