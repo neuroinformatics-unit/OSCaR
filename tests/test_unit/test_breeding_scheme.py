@@ -3,6 +3,7 @@ import pytest
 from oscar_colony.breeding_scheme import (
     BreedingScheme,
     Genotype,
+    SexedGenotypePairing,
     generate_breeding_schemes,
 )
 
@@ -338,6 +339,34 @@ def test_breeding_scheme_equality():
     assert BreedingScheme(
         parent_1_genotype, parent_2_genotype
     ) != BreedingScheme(parent_2_genotype, parent_2_genotype)
+
+
+@pytest.mark.parametrize(
+    "male, female, expected_string",
+    [
+        pytest.param(
+            (Genotype.HET,),
+            (Genotype.HOM,),
+            "male het x female hom",
+            id="1 mutation",
+        ),
+        pytest.param(
+            (Genotype.WT, Genotype.HET),
+            (Genotype.HOM, Genotype.HOM),
+            "male wt_het x female hom_hom",
+            id="2 mutations",
+        ),
+    ],
+)
+def test_sexed_genotype_pairing(male, female, expected_string):
+    """Check SexedGenotypePairing tracks the sex of each genotype pair,
+    providing the same BreedingScheme either way round."""
+    pairing = SexedGenotypePairing(male, female)
+    swapped = SexedGenotypePairing(female, male)
+
+    assert repr(pairing) == expected_string
+    assert pairing != swapped
+    assert BreedingScheme(*pairing) == BreedingScheme(*swapped)
 
 
 @pytest.mark.parametrize(
