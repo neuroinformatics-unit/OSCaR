@@ -12,7 +12,7 @@ from oscar_colony.optimise.optimal_scheme_calculator import (
 @pytest.mark.parametrize(
     (
         "required_n_per_genotype, line_stats, default_litter_size, "
-        "expected_total_matings, expected_total_surplus"
+        "expected_total_matings, expected_total_surplus, expected_total_n"
     ),
     [
         pytest.param(
@@ -21,6 +21,7 @@ from oscar_colony.optimise.optimal_scheme_calculator import (
             5.58,
             575,
             3.5,
+            3208.5,
             id="1 mutation",
         ),
         pytest.param(
@@ -29,6 +30,7 @@ from oscar_colony.optimise.optimal_scheme_calculator import (
             5.79,
             96,
             5.84,
+            555.84,
             id="2 mutations",
         ),
     ],
@@ -39,6 +41,7 @@ def test_calculate_optimal_scheme(
     default_litter_size,
     expected_total_matings,
     expected_total_surplus,
+    expected_total_n,
     request,
 ):
     """Simple test of overall calculate_optimal_scheme function with
@@ -64,6 +67,7 @@ def test_calculate_optimal_scheme(
     assert surplus_summary.total_n_surplus == pytest.approx(
         expected_total_surplus
     )
+    assert surplus_summary.total_n == pytest.approx(expected_total_n)
 
 
 @pytest.mark.parametrize(
