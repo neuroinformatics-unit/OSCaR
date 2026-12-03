@@ -343,9 +343,7 @@ def _get_pairings_from_breeding_stock(
     breeding_schemes = []
     pairings = []
     for male_genotype, male_stock in sorted_stock:
-        for i, (female_genotype, female_stock) in enumerate(sorted_stock):
-            # iterate through twice possibly?, assuming there are two pairings,
-            # if only one can be paired, that's fine too.
+        for female_genotype, female_stock in sorted_stock:
             scheme = BreedingScheme(male_genotype, female_genotype)
             if (
                 male_stock.n_males > 0
