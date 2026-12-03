@@ -257,18 +257,13 @@ def _optimise_n_matings(
         ub=np.inf,  # no upper limit on values
     )
 
-    # matings can't use more males / females of a genotype than are in stock
+    # restricting by only number of females, males cannot be limiting factor
     stock_constraints = []
     if available_breeding_stock is not None:
         for genotype, stock in available_breeding_stock.items():
             females = []
-            males = []
-            for male, female in sexed_pairings:
+            for _, female in sexed_pairings:
                 females.append(int(female == genotype))
-                males.append(int(male == genotype))
-            stock_constraints.append(
-                LinearConstraint(males, ub=stock.n_males, lb=0)
-            )
             stock_constraints.append(
                 LinearConstraint(females, ub=stock.n_females, lb=0)
             )
@@ -348,7 +343,9 @@ def _get_pairings_from_breeding_stock(
     breeding_schemes = []
     pairings = []
     for male_genotype, male_stock in sorted_stock:
-        for female_genotype, female_stock in sorted_stock:
+        for i, (female_genotype, female_stock) in enumerate(sorted_stock):
+            # iterate through twice possibly?, assuming there are two pairings,
+            # if only one can be paired, that's fine too.
             scheme = BreedingScheme(male_genotype, female_genotype)
             if (
                 male_stock.n_males > 0
