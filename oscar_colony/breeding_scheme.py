@@ -309,50 +309,8 @@ def generate_breeding_schemes(
         parent_genotypes, 2
     )
 
-    for combo in breeding_combos:
-        parent_1 = combo[0]
-        parent_2 = combo[1]
-
-        # exclude combos that have wt for the same gene in both parents.
-        # e.g. for a 2 mutations scenario, we could generate wt, het x wt, hom.
-        # Here, both parents are wt for gene 1, so this is actually a 1
-        # mutation scenario and should be excluded.
-        if not _breeding_scheme_contains_wt_pairs(parent_1, parent_2):
-            breeding_schemes.append(BreedingScheme(parent_1, parent_2))
+    for parent_1, parent_2 in breeding_combos:
+        breeding_schemes.append(BreedingScheme(parent_1, parent_2))
 
     logger.info(f"Generated {len(breeding_schemes)} breeding schemes")
     return breeding_schemes
-
-
-def _breeding_scheme_contains_wt_pairs(
-    parent_1_genotype: tuple[Genotype, ...],
-    parent_2_genotype: tuple[Genotype, ...],
-) -> bool:
-    """Check if a given breeding scheme (parent_1 x parent_2) contains pairs of
-    wt alleles.
-
-    E.g. wt, het x wt, hom would return true as both parents are wt for the
-    first allele.
-
-    Parameters
-    ----------
-    parent_1_genotype : tuple[Genotype]
-        Genotype of parent 1 - tuple of one or more Genotype
-        (depending on number of mutations)
-    parent_2_genotype : tuple[Genotype]
-        Genotype of parent 2 - tuple of one or more Genotype
-        (depending on number of mutations)
-
-    Returns
-    -------
-    bool
-        Whether wt pairs are present.
-    """
-
-    for parent_1_allele, parent_2_allele in zip(
-        parent_1_genotype, parent_2_genotype
-    ):
-        if parent_1_allele == Genotype.WT and parent_2_allele == Genotype.WT:
-            return True
-
-    return False

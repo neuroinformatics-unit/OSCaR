@@ -77,6 +77,11 @@ def example_line_stats():
             1,
             1,
             {
+                BreedingScheme("wt", "wt"): ExpectedOffspring(
+                    total_n=10,
+                    proportion_male=0.6,
+                    n_per_genotype={(Genotype.WT,): 10.0},
+                ),
                 BreedingScheme("wt", "hom"): ExpectedOffspring(
                     total_n=10,
                     proportion_male=0.6,
@@ -116,6 +121,11 @@ def example_line_stats():
             70,
             0,
             {
+                BreedingScheme("wt", "wt"): ExpectedOffspring(
+                    total_n=10,
+                    proportion_male=0.6,
+                    n_per_genotype={(Genotype.WT,): 10.0},
+                ),
                 BreedingScheme("wt", "hom"): ExpectedOffspring(
                     total_n=10,
                     proportion_male=0.6,
@@ -158,6 +168,11 @@ def example_line_stats():
             150,
             0,
             {
+                BreedingScheme("wt", "wt"): ExpectedOffspring(
+                    total_n=10,
+                    proportion_male=0.5,
+                    n_per_genotype={(Genotype.WT,): 10.0},
+                ),
                 BreedingScheme("wt", "hom"): ExpectedOffspring(
                     total_n=10,
                     proportion_male=0.5,
@@ -200,6 +215,11 @@ def example_line_stats():
             0,
             6,
             {
+                BreedingScheme("wt", "wt"): ExpectedOffspring(
+                    total_n=10,
+                    proportion_male=0.6,
+                    n_per_genotype={(Genotype.WT,): 10.0},
+                ),
                 BreedingScheme("wt", "hom"): ExpectedOffspring(
                     total_n=10,
                     proportion_male=0.6,
@@ -239,6 +259,11 @@ def example_line_stats():
             0,
             20,
             {
+                BreedingScheme("wt", "wt"): ExpectedOffspring(
+                    total_n=4,
+                    proportion_male=0.6,
+                    n_per_genotype={(Genotype.WT,): 4.0},
+                ),
                 BreedingScheme("wt", "hom"): ExpectedOffspring(
                     total_n=4,
                     proportion_male=0.6,
