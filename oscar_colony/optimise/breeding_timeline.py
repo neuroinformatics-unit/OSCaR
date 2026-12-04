@@ -31,6 +31,10 @@ def calculate_breeding_timeline(
 
     If target_date isn't given, pairing starts asap.
 
+    When n_matings_per_scheme and available_breeding_stock are given, each
+    male mates with up to x females at a time. Each session adds a single extra
+    gestation period to the timeline.
+
     Parameters
     ----------
     target_age_days : int
@@ -39,6 +43,12 @@ def calculate_breeding_timeline(
         Date the animals are needed by. If None - asap.
     timings : BreedingTimings, optional
         Breeding timings to use.
+    n_matings_per_scheme : dict[SexedGenotypePairing, int], optional
+        Number of matings per male x female pairing, from
+        calculate_optimal_scheme. If None, all matings happen at once.
+    available_breeding_stock : dict[tuple[Genotype, ...], SexSplit], optional
+        Breeders in stock per genotype, as a SexSplit of (n_males,
+        n_females). If None, all matings happen at once.
 
     Returns
     -------
@@ -57,7 +67,7 @@ def calculate_breeding_timeline(
             "Target age and gestation duration must be non-negative"
         )
 
-    n_rounds = 1
+    n_sessions = 1
     if (
         n_matings_per_scheme is not None
         and available_breeding_stock is not None
@@ -77,10 +87,10 @@ def calculate_breeding_timeline(
 
             if n_litters % litters_per_session:
                 breeding_sessions += 1
-            n_rounds = max(n_rounds, breeding_sessions)
+            n_sessions = max(n_sessions, breeding_sessions)
 
     calculated_days_deadline = timedelta(
-        days=n_rounds * timings.gestation_days + target_age_days
+        days=n_sessions * timings.gestation_days + target_age_days
     )
     today = date.today()
     if target_date is None:
