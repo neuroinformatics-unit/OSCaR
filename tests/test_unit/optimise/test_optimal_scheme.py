@@ -165,10 +165,7 @@ def test_optimise_n_matings(
                 (Genotype.HET,): SexSplit(10, 10),
                 (Genotype.HOM,): SexSplit(6, 0),
             },
-            {
-                SexedGenotypePairing((Genotype.HET,), (Genotype.HET,)): 3,
-                SexedGenotypePairing((Genotype.HOM,), (Genotype.HET,)): 6,
-            },
+            {SexedGenotypePairing((Genotype.HOM,), (Genotype.HET,)): 8},
             does_not_raise(),
             id="six hom males",
         ),
@@ -191,9 +188,19 @@ def test_optimise_n_matings(
                 (Genotype.HET,): SexSplit(0, 10),
                 (Genotype.HOM,): SexSplit(1, 0),
             },
+            {SexedGenotypePairing((Genotype.HOM,), (Genotype.HET,)): 8},
+            does_not_raise(),
+            id="one hom male",
+        ),
+        pytest.param(
+            {(Genotype.HET,): 20, (Genotype.HOM,): 20},
+            {
+                (Genotype.HET,): SexSplit(0, 2),
+                (Genotype.HOM,): SexSplit(10, 0),
+            },
             None,
             pytest.raises(ValueError, match="Not enough breeders in stock"),
-            id="one hom male",
+            id="two het females",
         ),
     ],
 )
