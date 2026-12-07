@@ -2,10 +2,12 @@ from datetime import date, timedelta
 
 import pytest
 
+from oscar_colony.breeding_scheme import Genotype, SexedGenotypePairing
 from oscar_colony.optimise.breeding_timeline import (
     BreedingTimings,
     calculate_breeding_timeline,
 )
+from oscar_colony.optimise.surplus_summary import SexSplit
 
 TODAY = date.today()
 
@@ -43,6 +45,62 @@ def test_calculate_breeding_timeline(
         expected_pairing_date,
         expected_ready_date,
     )
+
+
+@pytest.mark.parametrize(
+    "n_matings_per_scheme, available_breeding_stock, expected_n_days",
+    [
+        pytest.param(
+            {SexedGenotypePairing((Genotype.HOM,), (Genotype.HET,)): 10},
+            {
+                (Genotype.HET,): SexSplit(0, 10),
+                (Genotype.HOM,): SexSplit(1, 0),
+            },
+            130,
+            id="1 male, 10 litters - 5 sessions",
+        ),
+        pytest.param(
+            {SexedGenotypePairing((Genotype.HOM,), (Genotype.HET,)): 9},
+            {
+                (Genotype.HET,): SexSplit(0, 10),
+                (Genotype.HOM,): SexSplit(1, 0),
+            },
+            130,
+            id="1 male, 9 litters - 5 sessions",
+        ),
+        pytest.param(
+            {SexedGenotypePairing((Genotype.HOM,), (Genotype.HET,)): 5},
+            {
+                (Genotype.HET,): SexSplit(0, 10),
+                (Genotype.HOM,): SexSplit(3, 0),
+            },
+            50,
+            id="3 males, 5 litters - 1 session",
+        ),
+        pytest.param(
+            {
+                SexedGenotypePairing((Genotype.HOM,), (Genotype.HET,)): 4,
+                SexedGenotypePairing((Genotype.HOM,), (Genotype.HOM,)): 2,
+                SexedGenotypePairing((Genotype.HET,), (Genotype.HET,)): 3,
+            },
+            {
+                (Genotype.HET,): SexSplit(1, 10),
+                (Genotype.HOM,): SexSplit(1, 2),
+            },
+            90,
+            id="hom 3 sessions, het 2 sessions - 3 sessions",
+        ),
+    ],
+)
+def test_calculate_breeding_timeline_stock(
+    n_matings_per_scheme, available_breeding_stock, expected_n_days
+):
+    assert calculate_breeding_timeline(
+        30,
+        timings=BreedingTimings(),
+        n_matings_per_scheme=n_matings_per_scheme,
+        available_breeding_stock=available_breeding_stock,
+    ) == (TODAY, TODAY + timedelta(days=expected_n_days))
 
 
 @pytest.mark.parametrize(
