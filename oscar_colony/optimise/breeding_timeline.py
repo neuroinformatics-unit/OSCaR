@@ -8,12 +8,11 @@ from oscar_colony.breeding_scheme import (
 )
 from oscar_colony.optimise.surplus_summary import SexSplit
 
-MAX_FEMALE_PER_MALE = 2
-
 
 @dataclass
 class BreedingTimings:
     gestation_days: int = 20
+    max_females_per_male: int = 2
 
 
 def calculate_breeding_timeline(
@@ -81,7 +80,8 @@ def calculate_breeding_timeline(
 
         for male, n_litters in n_litters_per_male.items():
             litters_per_session = (
-                MAX_FEMALE_PER_MALE * available_breeding_stock[male].n_males
+                timings.max_females_per_male
+                * available_breeding_stock[male].n_males
             )
             breeding_sessions = n_litters // litters_per_session
 
