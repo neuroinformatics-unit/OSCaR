@@ -24,7 +24,8 @@ def estimate_n_offspring_per_mating(
     line_stats: LineStatistics,
     default_litter_size: int,
     min_n_matings: int = 3,
-    min_n_offspring: int = 30,
+    min_n_offspring: int = 10,
+    min_n_sexed_offspring: int = 30,
 ) -> dict[BreedingScheme, ExpectedOffspring]:
     """For all possible breeding schemes for the given line, estimate the
     number of offspring produced per mating.
@@ -48,8 +49,13 @@ def estimate_n_offspring_per_mating(
         instead. If the whole line also doesn't have enough matings, then
         default_litter_size is used.
     min_n_offspring: int, optional
-        Minimum number of offspring required from a breeding scheme to use
-        its measured proportion of each genotype / of males from line_stats.
+        Minimum number of genotyped offspring a breeding scheme needs before
+        its measured genotype proportions are used. Otherwise, the mendelian
+        ratio is used. Defaults to 10.
+    min_n_sexed_offspring: int, optional
+        Minimum number of sexed offspring a breeding scheme needs before its
+        measured proportion of males is used. Otherwise, the whole line's
+        proportion is used, or 0.5 if the line doesn't have enough either.
         Defaults to 30.
 
     Returns
@@ -74,7 +80,7 @@ def estimate_n_offspring_per_mating(
         )
 
         expected_offspring.proportion_male = _expected_proportion_of_males(
-            breeding_scheme, line_stats, min_n_offspring
+            breeding_scheme, line_stats, min_n_sexed_offspring
         )
 
         proportion_per_genotype = _expected_proportion_per_genotype(
