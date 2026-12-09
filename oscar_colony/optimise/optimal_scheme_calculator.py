@@ -22,7 +22,7 @@ def calculate_optimal_scheme(
     line_stats: LineStatistics,
     default_litter_size: int,
     min_n_matings: int = 3,
-    min_n_offspring: int = 10,
+    min_n_offspring: int = 30,
     available_breeding_stock: dict[tuple[Genotype, ...], SexSplit]
     | None = None,
 ) -> tuple[dict[BreedingScheme, int], SurplusSummary]:
@@ -52,7 +52,8 @@ def calculate_optimal_scheme(
         its measured proportion of each genotype / of males from line_stats.
         If not met, the mendelian ratio is used for all genotype proportions,
         and the proportion of males is set as the average across the whole line
-        or, if the line also doesn't meet min_n_offspring, as 0.5.
+        or, if the line also doesn't meet min_n_offspring, as 0.5. Defaults
+        to 30.
     available_breeding_stock : dict[tuple[Genotype, ...], SexSplit], optional
         Breeders in stock per genotype, as a SexSplit of (n_males,
         n_females). If None, assumed infinite breeding stock.

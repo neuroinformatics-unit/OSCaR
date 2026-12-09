@@ -24,7 +24,7 @@ def estimate_n_offspring_per_mating(
     line_stats: LineStatistics,
     default_litter_size: int,
     min_n_matings: int = 3,
-    min_n_offspring: int = 10,
+    min_n_offspring: int = 30,
 ) -> dict[BreedingScheme, ExpectedOffspring]:
     """For all possible breeding schemes for the given line, estimate the
     number of offspring produced per mating.
@@ -50,6 +50,7 @@ def estimate_n_offspring_per_mating(
     min_n_offspring: int, optional
         Minimum number of offspring required from a breeding scheme to use
         its measured proportion of each genotype / of males from line_stats.
+        Defaults to 30.
 
     Returns
     -------
