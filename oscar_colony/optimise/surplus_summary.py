@@ -192,8 +192,7 @@ def create_surplus_summary(
         int (where male / female isn't requested), or a SexSplit of
         (n_males, n_females).
     n_matings_per_scheme : dict[BreedingScheme | SexedBreedingScheme, int]
-        Optimal number of matings per breeding scheme, or per male x female
-        pairing when breeding stock was given
+        Optimal number of matings per breeding scheme
     offspring_per_scheme : dict[BreedingScheme, ExpectedOffspring]
         The estimated number of offspring produced per mating of each
         breeding scheme
