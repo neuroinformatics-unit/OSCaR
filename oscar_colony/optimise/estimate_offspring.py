@@ -24,7 +24,7 @@ def estimate_n_offspring_per_mating(
     line_stats: LineStatistics,
     default_litter_size: int,
     min_n_matings: int = 3,
-    min_n_offspring: int = 10,
+    min_n_genotyped_offspring: int = 10,
     min_n_sexed_offspring: int = 30,
 ) -> dict[BreedingScheme, ExpectedOffspring]:
     """For all possible breeding schemes for the given line, estimate the
@@ -48,15 +48,14 @@ def estimate_n_offspring_per_mating(
         specific breeding scheme, the average of the whole line will be used
         instead. If the whole line also doesn't have enough matings, then
         default_litter_size is used.
-    min_n_offspring: int, optional
+    min_n_genotyped_offspring: int, optional
         Minimum number of genotyped offspring a breeding scheme needs before
         its measured genotype proportions are used. Otherwise, the mendelian
-        ratio is used. Defaults to 10.
+        ratio is used.
     min_n_sexed_offspring: int, optional
         Minimum number of sexed offspring a breeding scheme needs before its
         measured proportion of males is used. Otherwise, the whole line's
         proportion is used, or 0.5 if the line doesn't have enough either.
-        Defaults to 30.
 
     Returns
     -------
@@ -84,7 +83,7 @@ def estimate_n_offspring_per_mating(
         )
 
         proportion_per_genotype = _expected_proportion_per_genotype(
-            breeding_scheme, line_stats, min_n_offspring
+            breeding_scheme, line_stats, min_n_genotyped_offspring
         )
 
         for genotype, proportion in proportion_per_genotype.items():
@@ -145,7 +144,7 @@ def _expected_litter_size(
 def _expected_proportion_per_genotype(
     breeding_scheme: BreedingScheme,
     line_stats: LineStatistics,
-    minimum_n_offspring: int,
+    min_n_genotyped_offspring: int,
 ) -> dict[tuple[Genotype, ...], float]:
     """Calculate the expected proportion of offspring of each genotype.
 
@@ -159,7 +158,7 @@ def _expected_proportion_per_genotype(
         Breeding scheme to return proportions for
     line_stats : LineStatistics
         Summary line statistics from historical data
-    minimum_n_offspring: int
+    min_n_genotyped_offspring: int
         The minimum number of genotyped offspring required for this breeding
         scheme to use the genotyping ratio (measured from historical data).
         Otherwise, defaults to theoretical mendelian ratio.
@@ -178,7 +177,7 @@ def _expected_proportion_per_genotype(
     # If there's enough recorded offspring, use the observed proportion
     # from historical data
     if (scheme_stats is not None) and (
-        scheme_stats.total_n_genotyped_offspring >= minimum_n_offspring
+        scheme_stats.total_n_genotyped_offspring >= min_n_genotyped_offspring
     ):
         return scheme_stats.proportion_offspring_per_genotype
 
@@ -189,7 +188,7 @@ def _expected_proportion_per_genotype(
 def _expected_proportion_of_males(
     breeding_scheme: BreedingScheme,
     line_stats: LineStatistics,
-    min_n_offspring: int,
+    min_n_sexed_offspring: int,
 ) -> float:
     """Calculate the expected proportion of male offspring.
 
@@ -203,7 +202,7 @@ def _expected_proportion_of_males(
         Breeding scheme to retrieve summary stats from
     line_stats : LineStatistics
         Summary line statistics from historical data
-    min_n_offspring: int
+    min_n_sexed_offspring: int
         The minimum number of sexed offspring required to use the measured
         proportion of males (from historical data). Otherwise, defaults
         to 0.5.
@@ -218,10 +217,10 @@ def _expected_proportion_of_males(
         breeding_scheme, None
     )
     if (scheme_stats is not None) and (
-        scheme_stats.total_n_sexed_offspring >= min_n_offspring
+        scheme_stats.total_n_sexed_offspring >= min_n_sexed_offspring
     ):
         return scheme_stats.proportion_male
-    elif line_stats.total_n_sexed_offspring >= min_n_offspring:
+    elif line_stats.total_n_sexed_offspring >= min_n_sexed_offspring:
         return line_stats.proportion_male
     else:
         return 0.5

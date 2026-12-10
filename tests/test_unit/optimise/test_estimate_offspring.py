@@ -71,7 +71,7 @@ def example_line_stats():
 
 
 @pytest.mark.parametrize(
-    "min_n_offspring, min_n_sexed_offspring, min_n_matings,"
+    "min_n_genotyped_offspring, min_n_sexed_offspring, min_n_matings,"
     "expected_offspring_per_scheme",
     [
         pytest.param(
@@ -163,8 +163,8 @@ def example_line_stats():
                 ),
             },
             id=(
-                "min_n_offspring=70. hetxhet should use mendelian ratios "
-                "and the line proportion of males now"
+                "min_n_genotyped_offspring=70. hetxhet should use mendelian "
+                "ratios and the line proportion of males now"
             ),
         ),
         pytest.param(
@@ -211,8 +211,8 @@ def example_line_stats():
                 ),
             },
             id=(
-                "min_n_offspring=150. All should use mendelian ratios and "
-                "a proportion of males of 0.5"
+                "min_n_genotyped_offspring=150. All should use mendelian "
+                "ratios and a proportion of males of 0.5"
             ),
         ),
         pytest.param(
@@ -309,17 +309,17 @@ def example_line_stats():
 )
 def test_estimate_n_offspring_per_mating(
     example_line_stats,
-    min_n_offspring,
+    min_n_genotyped_offspring,
     min_n_sexed_offspring,
     min_n_matings,
     expected_offspring_per_scheme,
 ):
     """Test estimates of the number of offspring per mating, varying
-    min_n_offspring, min_n_sexed_offspring and min_n_matings.
+    min_n_genotyped_offspring, min_n_sexed_offspring and min_n_matings.
     """
     offspring_per_scheme = estimate_n_offspring_per_mating(
         example_line_stats,
-        min_n_offspring=min_n_offspring,
+        min_n_genotyped_offspring=min_n_genotyped_offspring,
         min_n_sexed_offspring=min_n_sexed_offspring,
         min_n_matings=min_n_matings,
         default_litter_size=4,
