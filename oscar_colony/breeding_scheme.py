@@ -81,7 +81,7 @@ class SexedBreedingScheme:
         male_genotype: tuple[Genotype, ...],
         female_genotype: tuple[Genotype, ...],
     ):
-        """Create a pairing of male and female genotype.
+        """Create a breeding scheme from a male and female genotype.
 
         Parameters
         ----------

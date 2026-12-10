@@ -97,8 +97,8 @@ def _optimise_n_matings(
     meet the required_genotypes.
 
     This is framed as a linear programming (optimisation) problem with three
-    parts: the decision variables (the number of matings for each male x
-    female pairing of a breeding scheme),
+    parts: the decision variables (the number of matings for each breeding
+    scheme, or SexedBreedingScheme when available_breeding_stock is given),
     the objective function (the surplus to minimise) and the constraints
     (that the final result must meet the given required_genotypes and -
     optionally - the given stock).
@@ -125,10 +125,10 @@ def _optimise_n_matings(
     If available_breeding_stock is given, there are also two constraints per
     genotype in stock, so that matings never use more breeders than are
     available. Each mating uses one male and one female, so these are of form:
-    sum(n_matings_per_pairing using a male of genotype)
+    sum(n_matings_per_scheme using a male of genotype)
       <= n_males_in_stock_for_genotype
 
-    sum(n_matings_per_pairing using a female of genotype)
+    sum(n_matings_per_scheme using a female of genotype)
       <= n_females_in_stock_for_genotype
 
     Note: the solution given isn't guaranteed to be unique. There may be
@@ -173,15 +173,15 @@ def _optimise_n_matings(
     # can result in a different solution being returned.
     required_genotypes = sorted(list(required_n_per_genotype.keys()))
 
-    # Without stock, each pairing is a breeding scheme. Since stock is finite
-    # when specified, the output is given as keys that are used to specify
-    # the sex of the genotyped individual involved in pairing
+    # Without stock, any breeding scheme can be used. Since stock is finite
+    # when specified, SexedBreedingScheme is used instead to specify which
+    # parent genotype is male and which is female
     breeding_schemes: list[BreedingScheme | SexedBreedingScheme]
     if available_breeding_stock is None:
         breeding_schemes = sorted(list(offspring_per_scheme.keys()), key=str)
     else:
         breeding_schemes = list(
-            _get_pairings_from_breeding_stock(
+            _get_sexed_breeding_schemes_from_stock(
                 available_breeding_stock,
                 required_n_per_genotype,
                 offspring_per_scheme,
@@ -303,8 +303,8 @@ def _optimise_n_matings(
 
     # Output number of matings are forced to be whole numbers
     # (with integrality=1 option above), but are still returned as floats,
-    # so convert to true int(). Pairings with 0 matings are left out, to make
-    # the output easier to read at a glance.
+    # so convert to true int(). Breeding schemes with 0 matings are left out,
+    # to make the output easier to read at a glance.
     n_matings_per_scheme: dict[BreedingScheme | SexedBreedingScheme, int] = {}
     for scheme, n_matings in zip(breeding_schemes, optimised_result.x):
         if round(n_matings) == 0:
@@ -314,12 +314,12 @@ def _optimise_n_matings(
     return n_matings_per_scheme
 
 
-def _get_pairings_from_breeding_stock(
+def _get_sexed_breeding_schemes_from_stock(
     available_breeding_stock: dict[tuple[Genotype, ...], SexSplit],
     required_n_per_genotype: dict[tuple[Genotype, ...], int | SexSplit],
     offspring_per_scheme: dict[BreedingScheme, ExpectedOffspring],
 ) -> list[SexedBreedingScheme]:
-    """Get the male x female pairings that can be set up from the stock.
+    """Get every SexedBreedingScheme that can be set up from the stock.
 
     Parameters
     ----------
@@ -346,7 +346,7 @@ def _get_pairings_from_breeding_stock(
 
     # pair each male genotype in stock with each female genotype in stock
     sorted_stock = sorted(available_breeding_stock.items())
-    pairings = []
+    sexed_breeding_schemes = []
     for male_genotype, male_stock in sorted_stock:
         for female_genotype, female_stock in sorted_stock:
             scheme = BreedingScheme(male_genotype, female_genotype)
@@ -355,11 +355,11 @@ def _get_pairings_from_breeding_stock(
                 and female_stock.n_females > 0
                 and scheme in offspring_per_scheme
             ):
-                pairings.append(
+                sexed_breeding_schemes.append(
                     SexedBreedingScheme(male_genotype, female_genotype)
                 )
 
-    if not pairings:
+    if not sexed_breeding_schemes:
         raise ValueError(
             "No breeding scheme can be set up from the available breeding "
             "stock"
@@ -368,9 +368,9 @@ def _get_pairings_from_breeding_stock(
     # Check that the selected genotype can be produced from the available stock
     # e.g. WT stock can not be produced from exclusively HOM stock.
     breedable_genotypes = set()
-    for pairing in pairings:
+    for sexed_breeding_scheme in sexed_breeding_schemes:
         n_per_genotype = offspring_per_scheme[
-            pairing.breeding_scheme()
+            sexed_breeding_scheme.breeding_scheme()
         ].n_per_genotype
         for genotype, n_offspring in n_per_genotype.items():
             if n_offspring > 0:
@@ -385,4 +385,4 @@ def _get_pairings_from_breeding_stock(
                 "available breeding stock"
             )
 
-    return pairings
+    return sexed_breeding_schemes
