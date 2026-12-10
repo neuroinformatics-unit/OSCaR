@@ -5,6 +5,7 @@ import pytest
 from oscar_colony.optimise.breeding_timeline import (
     BreedingTimings,
     calculate_breeding_timeline,
+    InfeasibleTimelineError
 )
 
 TODAY = date.today()
@@ -46,22 +47,23 @@ def test_calculate_breeding_timeline(
 
 
 @pytest.mark.parametrize(
-    "target_age_days, target_date, timings",
+    "target_age_days, target_date, timings, expected_error",
     [
         pytest.param(
-            30, TODAY + timedelta(days=49), BreedingTimings(), id="too soon"
+            30, TODAY + timedelta(days=49), BreedingTimings(), InfeasibleTimelineError, id="too soon"
         ),
-        pytest.param(-10, None, BreedingTimings(), id="negative age"),
+        pytest.param(-10, None, BreedingTimings(), ValueError, id="negative age"),
         pytest.param(
             30,
             None,
             BreedingTimings(gestation_days=-10),
+            ValueError,
             id="negative gestation",
         ),
     ],
 )
 def test_calculate_breeding_timeline_invalid(
-    target_age_days, target_date, timings
+    target_age_days, target_date, timings, expected_error
 ):
-    with pytest.raises(ValueError):
+    with pytest.raises(expected_error):
         calculate_breeding_timeline(target_age_days, target_date, timings)
