@@ -90,6 +90,10 @@ class BreedingScheme:
     """
     Class representing a particular breeding scheme, i.e. the breeding
     of two specific parent genotypes.
+
+    A breeding scheme doesn't specify which parent genotype is male
+    and which is female. This means, for example, male WT x female HOM is
+    treated the same as male HOM x female WT.
     """
 
     def __init__(
