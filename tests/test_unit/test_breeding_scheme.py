@@ -14,6 +14,7 @@ from oscar_colony.breeding_scheme import (
         pytest.param(
             1,
             [
+                BreedingScheme((Genotype.WT,), (Genotype.WT,)),
                 BreedingScheme((Genotype.WT,), (Genotype.HOM,)),
                 BreedingScheme((Genotype.WT,), (Genotype.HET,)),
                 BreedingScheme((Genotype.HOM,), (Genotype.HOM,)),
@@ -26,16 +27,37 @@ from oscar_colony.breeding_scheme import (
             2,
             [
                 BreedingScheme(
+                    (Genotype.WT, Genotype.WT), (Genotype.WT, Genotype.WT)
+                ),
+                BreedingScheme(
+                    (Genotype.WT, Genotype.WT), (Genotype.WT, Genotype.HOM)
+                ),
+                BreedingScheme(
+                    (Genotype.WT, Genotype.WT), (Genotype.WT, Genotype.HET)
+                ),
+                BreedingScheme(
+                    (Genotype.WT, Genotype.WT), (Genotype.HOM, Genotype.WT)
+                ),
+                BreedingScheme(
                     (Genotype.WT, Genotype.WT), (Genotype.HOM, Genotype.HOM)
                 ),
                 BreedingScheme(
                     (Genotype.WT, Genotype.WT), (Genotype.HOM, Genotype.HET)
                 ),
                 BreedingScheme(
+                    (Genotype.WT, Genotype.WT), (Genotype.HET, Genotype.WT)
+                ),
+                BreedingScheme(
                     (Genotype.WT, Genotype.WT), (Genotype.HET, Genotype.HOM)
                 ),
                 BreedingScheme(
                     (Genotype.WT, Genotype.WT), (Genotype.HET, Genotype.HET)
+                ),
+                BreedingScheme(
+                    (Genotype.WT, Genotype.HOM), (Genotype.WT, Genotype.HOM)
+                ),
+                BreedingScheme(
+                    (Genotype.WT, Genotype.HOM), (Genotype.WT, Genotype.HET)
                 ),
                 BreedingScheme(
                     (Genotype.WT, Genotype.HOM), (Genotype.HOM, Genotype.WT)
@@ -56,6 +78,9 @@ from oscar_colony.breeding_scheme import (
                     (Genotype.WT, Genotype.HOM), (Genotype.HET, Genotype.HET)
                 ),
                 BreedingScheme(
+                    (Genotype.WT, Genotype.HET), (Genotype.WT, Genotype.HET)
+                ),
+                BreedingScheme(
                     (Genotype.WT, Genotype.HET), (Genotype.HOM, Genotype.WT)
                 ),
                 BreedingScheme(
@@ -74,10 +99,16 @@ from oscar_colony.breeding_scheme import (
                     (Genotype.WT, Genotype.HET), (Genotype.HET, Genotype.HET)
                 ),
                 BreedingScheme(
+                    (Genotype.HOM, Genotype.WT), (Genotype.HOM, Genotype.WT)
+                ),
+                BreedingScheme(
                     (Genotype.HOM, Genotype.WT), (Genotype.HOM, Genotype.HOM)
                 ),
                 BreedingScheme(
                     (Genotype.HOM, Genotype.WT), (Genotype.HOM, Genotype.HET)
+                ),
+                BreedingScheme(
+                    (Genotype.HOM, Genotype.WT), (Genotype.HET, Genotype.WT)
                 ),
                 BreedingScheme(
                     (Genotype.HOM, Genotype.WT), (Genotype.HET, Genotype.HOM)
@@ -113,6 +144,9 @@ from oscar_colony.breeding_scheme import (
                     (Genotype.HOM, Genotype.HET), (Genotype.HET, Genotype.HET)
                 ),
                 BreedingScheme(
+                    (Genotype.HET, Genotype.WT), (Genotype.HET, Genotype.WT)
+                ),
+                BreedingScheme(
                     (Genotype.HET, Genotype.WT), (Genotype.HET, Genotype.HOM)
                 ),
                 BreedingScheme(
@@ -140,6 +174,12 @@ def test_generate_breeding_schemes(n_mutations, expected_schemes):
 @pytest.mark.parametrize(
     "parent_1_genotype, parent_2_genotype, expected_ratios",
     [
+        pytest.param(
+            (Genotype.WT,),
+            (Genotype.WT,),
+            {(Genotype.WT,): 1},
+            id="WT x WT",
+        ),
         pytest.param(
             (Genotype.WT,),
             (Genotype.HET,),
