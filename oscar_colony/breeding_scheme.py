@@ -1,7 +1,7 @@
 import itertools
 import logging
 from enum import IntEnum
-from typing import NamedTuple, Self
+from typing import Self
 
 import numpy as np
 
@@ -70,20 +70,49 @@ class Genotype(IntEnum):
         return "_".join(genotype_strings)
 
 
-class SexedGenotypePairing(NamedTuple):
+class SexedBreedingScheme:
     """
     Class representing a particular breeding scheme delineated by sex.
 
     e.g. male het x female hom, or male hom x female het"""
 
-    male: tuple[Genotype, ...]
-    female: tuple[Genotype, ...]
+    def __init__(
+        self,
+        male_genotype: tuple[Genotype, ...],
+        female_genotype: tuple[Genotype, ...],
+    ):
+        """Create a pairing of male and female genotype.
+
+        Parameters
+        ----------
+        male_genotype : tuple[Genotype, ...]
+            Genotype of the male parent
+        female_genotype : tuple[Genotype, ...]
+            Genotype of the female parent
+
+        Raises
+        ------
+        ValueError
+            If the parent genotypes don't have the same length
+        """
+
+        if len(male_genotype) != len(female_genotype):
+            raise ValueError(
+                "Both parents must have a genotype of the same length"
+            )
+
+        self.male_genotype = male_genotype
+        self.female_genotype = female_genotype
 
     def __repr__(self):
-        male_str = Genotype.to_string(self.male)
-        female_str = Genotype.to_string(self.female)
+        male_str = Genotype.to_string(self.male_genotype)
+        female_str = Genotype.to_string(self.female_genotype)
 
         return f"male {male_str} x female {female_str}"
+
+    def breeding_scheme(self) -> "BreedingScheme":
+        """Convert to a BreedingScheme, which doesn't track sex."""
+        return BreedingScheme(self.male_genotype, self.female_genotype)
 
 
 class BreedingScheme:
