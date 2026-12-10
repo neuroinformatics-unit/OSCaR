@@ -163,7 +163,8 @@ def example_line_stats():
                 ),
             },
             id=(
-                "min_n_genotyped/sexed_offspring=70. hetxhet should use mendelian "
+                "min_n_genotyped/sexed_offspring=70. hetxhet should use "
+                "mendelian "
                 "ratios and the line proportion of males now"
             ),
         ),
@@ -211,7 +212,7 @@ def example_line_stats():
                 ),
             },
             id=(
-                "min_n_genotyped/sexed_offspring=150. All should use mendelian "
+                "min_n_genotyped/sexed_offspring=150. All should use mendelian"
                 "ratios and a proportion of males of 0.5"
             ),
         ),
