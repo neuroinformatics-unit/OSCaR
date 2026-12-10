@@ -24,6 +24,13 @@ from tests.pooch_test_data import pooch_data_path
             id="1 mutation",
         ),
         pytest.param(
+            "required_n_per_genotype_1_mutation",
+            "n_matings_1_mutation_sexed",
+            "offspring_per_scheme_1_mutation",
+            "surplus_1_mutation",
+            id="1 mutation - sexed pairings",
+        ),
+        pytest.param(
             "required_n_per_genotype_2_mutations",
             "n_matings_2_mutations",
             "offspring_per_scheme_2_mutations",

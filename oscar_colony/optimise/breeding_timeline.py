@@ -1,22 +1,38 @@
 from dataclasses import dataclass
 from datetime import date, timedelta
 
+from oscar_colony.breeding_scheme import (
+    BreedingScheme,
+    Genotype,
+    SexedGenotypePairing,
+)
+from oscar_colony.optimise.surplus_summary import SexSplit
+
 
 @dataclass
 class BreedingTimings:
     gestation_days: int = 20
+    max_females_per_male: int = 2
 
 
 def calculate_breeding_timeline(
     target_age_days: int,
     target_date: date | None = None,
     timings: BreedingTimings = BreedingTimings(),
+    n_matings_per_scheme: dict[BreedingScheme | SexedGenotypePairing, int]
+    | None = None,
+    available_breeding_stock: dict[tuple[Genotype, ...], SexSplit]
+    | None = None,
 ) -> tuple[date, date]:
     """
     Calculate when to pair the parents so their offspring are
     target_age_days old on the target_date.
 
     If target_date isn't given, pairing starts asap.
+
+    When n_matings_per_scheme and available_breeding_stock are given, each
+    male mates with up to x females at a time. Each session adds a single extra
+    gestation period to the timeline.
 
     Parameters
     ----------
@@ -26,6 +42,12 @@ def calculate_breeding_timeline(
         Date the animals are needed by. If None - asap.
     timings : BreedingTimings, optional
         Breeding timings to use.
+    n_matings_per_scheme : dict[SexedGenotypePairing, int], optional
+        Number of matings per male x female pairing, from
+        calculate_optimal_scheme. If None, all matings happen at once.
+    available_breeding_stock : dict[tuple[Genotype, ...], SexSplit], optional
+        Breeders in stock per genotype, as a SexSplit of (n_males,
+        n_females). If None, all matings happen at once.
 
     Returns
     -------
@@ -44,8 +66,31 @@ def calculate_breeding_timeline(
             "Target age and gestation duration must be non-negative"
         )
 
+    n_sessions = 1
+    if (
+        n_matings_per_scheme is not None
+        and available_breeding_stock is not None
+    ):
+        n_litters_per_male: dict[tuple[Genotype, ...], int] = {}
+        for pairing, n_matings in n_matings_per_scheme.items():
+            assert isinstance(pairing, SexedGenotypePairing)
+            n_litters_per_male[pairing.male] = (
+                n_litters_per_male.get(pairing.male, 0) + n_matings
+            )
+
+        for male, n_litters in n_litters_per_male.items():
+            litters_per_session = (
+                timings.max_females_per_male
+                * available_breeding_stock[male].n_males
+            )
+            breeding_sessions = n_litters // litters_per_session
+
+            if n_litters % litters_per_session:
+                breeding_sessions += 1
+            n_sessions = max(n_sessions, breeding_sessions)
+
     calculated_days_deadline = timedelta(
-        days=timings.gestation_days + target_age_days
+        days=n_sessions * timings.gestation_days + target_age_days
     )
     today = date.today()
     if target_date is None:

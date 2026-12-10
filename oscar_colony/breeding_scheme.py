@@ -1,7 +1,7 @@
 import itertools
 import logging
 from enum import IntEnum
-from typing import Self
+from typing import NamedTuple, Self
 
 import numpy as np
 
@@ -68,6 +68,22 @@ class Genotype(IntEnum):
             genotype.name.lower() for genotype in genotype_tuple
         ]
         return "_".join(genotype_strings)
+
+
+class SexedGenotypePairing(NamedTuple):
+    """
+    Class representing a particular breeding scheme delineated by sex.
+
+    e.g. {male het x female hom: 4, male hom x female het: 4}"""
+
+    male: tuple[Genotype, ...]
+    female: tuple[Genotype, ...]
+
+    def __repr__(self):
+        male_str = Genotype.to_string(self.male)
+        female_str = Genotype.to_string(self.female)
+
+        return f"male {male_str} x female {female_str}"
 
 
 class BreedingScheme:
