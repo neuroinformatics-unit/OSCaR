@@ -211,7 +211,7 @@ def example_line_stats():
                 ),
             },
             id=(
-                "min_n_genotyped_offspring=150. All should use mendelian "
+                "min_n_genotyped/sexed_offspring=150. All should use mendelian "
                 "ratios and a proportion of males of 0.5"
             ),
         ),
