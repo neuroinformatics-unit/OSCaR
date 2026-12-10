@@ -62,7 +62,9 @@ def calculate_optimal_scheme(
     -------
     tuple[dict[BreedingScheme | SexedBreedingScheme, int], SurplusSummary]
         Returns 2 items:
-            - optimal number of matings per breeding scheme. SexedBreedingScheme is used when available_breeding_stock is given.
+            - optimal number of matings per breeding scheme.
+              SexedBreedingScheme is used when available_breeding_stock is
+              given.
             - a summary of the surplus numbers for this optimal scheme
               combination
     """
@@ -150,9 +152,9 @@ def _optimise_n_matings(
     Returns
     -------
     dict[BreedingScheme | SexedBreedingScheme, int]
-        Returns a dict mapping each breeding scheme (or male x female
-        pairing, when available_breeding_stock is given) to the optimal
-        number of matings
+        Returns a dict mapping each breeding scheme to the optimal
+        number of matings. SexedBreedingScheme is used when
+        available_breeding_stock is given.
 
     Raises
     ------
