@@ -74,7 +74,7 @@ class SexedGenotypePairing(NamedTuple):
     """
     Class representing a particular breeding scheme delineated by sex.
 
-    e.g. {male het x female hom: 4, male hom x female het: 4}"""
+    e.g. male het x female hom, or male hom x female het"""
 
     male: tuple[Genotype, ...]
     female: tuple[Genotype, ...]
