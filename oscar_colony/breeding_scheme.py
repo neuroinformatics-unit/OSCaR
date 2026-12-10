@@ -104,6 +104,15 @@ class SexedBreedingScheme:
         self.male_genotype = male_genotype
         self.female_genotype = female_genotype
 
+    def __eq__(self, other):
+        return (self.male_genotype, self.female_genotype) == (
+            other.male_genotype,
+            other.female_genotype,
+        )
+
+    def __hash__(self):
+        return hash((self.male_genotype, self.female_genotype))
+
     def __repr__(self):
         male_str = Genotype.to_string(self.male_genotype)
         female_str = Genotype.to_string(self.female_genotype)

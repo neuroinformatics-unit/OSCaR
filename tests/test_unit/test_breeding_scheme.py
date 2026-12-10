@@ -405,6 +405,7 @@ def test_sexed_breeding_scheme(male, female, expected_string):
     swapped = SexedBreedingScheme(female, male)
 
     assert repr(pairing) == expected_string
+    assert pairing == SexedBreedingScheme(male, female)
     assert pairing != swapped
     assert pairing.breeding_scheme() == swapped.breeding_scheme()
 
