@@ -5,7 +5,7 @@ import pytest
 from oscar_colony.breeding_scheme import (
     BreedingScheme,
     Genotype,
-    SexedGenotypePairing,
+    SexedBreedingScheme,
 )
 from oscar_colony.optimise.estimate_offspring import ExpectedOffspring
 from oscar_colony.optimise.surplus_summary import (
@@ -38,7 +38,7 @@ def n_matings_1_mutation():
 def n_matings_1_mutation_sexed(n_matings_1_mutation):
     """Convert n_matings_1_mutation to use male x female pairings as keys."""
     return {
-        SexedGenotypePairing(
+        SexedBreedingScheme(
             scheme.parent_1_genotype, scheme.parent_2_genotype
         ): n_matings
         for scheme, n_matings in n_matings_1_mutation.items()

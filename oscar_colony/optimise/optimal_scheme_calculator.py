@@ -4,7 +4,7 @@ from scipy.optimize import LinearConstraint, milp
 from oscar_colony.breeding_scheme import (
     BreedingScheme,
     Genotype,
-    SexedGenotypePairing,
+    SexedBreedingScheme,
 )
 from oscar_colony.historical_stats import LineStatistics
 from oscar_colony.optimise.estimate_offspring import (
@@ -26,7 +26,7 @@ def calculate_optimal_scheme(
     min_n_offspring: int = 10,
     available_breeding_stock: dict[tuple[Genotype, ...], SexSplit]
     | None = None,
-) -> tuple[dict[BreedingScheme | SexedGenotypePairing, int], SurplusSummary]:
+) -> tuple[dict[BreedingScheme | SexedBreedingScheme, int], SurplusSummary]:
     """Calculate the optimal combination of breeding schemes to produce
     the required_n_per_genotype.
 
@@ -60,7 +60,7 @@ def calculate_optimal_scheme(
 
     Returns
     -------
-    tuple[dict[BreedingScheme | SexedGenotypePairing, int], SurplusSummary]
+    tuple[dict[BreedingScheme | SexedBreedingScheme, int], SurplusSummary]
         Returns 2 items:
             - optimal number of matings per breeding scheme, or per male x
               female pairing when available_breeding_stock is given
@@ -91,7 +91,7 @@ def _optimise_n_matings(
     offspring_per_scheme: dict[BreedingScheme, ExpectedOffspring],
     available_breeding_stock: dict[tuple[Genotype, ...], SexSplit]
     | None = None,
-) -> dict[BreedingScheme | SexedGenotypePairing, int]:
+) -> dict[BreedingScheme | SexedBreedingScheme, int]:
     """Calculate the optimal number of matings of each breeding scheme to
     meet the required_genotypes.
 
@@ -150,7 +150,7 @@ def _optimise_n_matings(
 
     Returns
     -------
-    dict[BreedingScheme | SexedGenotypePairing, int]
+    dict[BreedingScheme | SexedBreedingScheme, int]
         Returns a dict mapping each breeding scheme (or male x female
         pairing, when available_breeding_stock is given) to the optimal
         number of matings
@@ -175,7 +175,7 @@ def _optimise_n_matings(
     # Without stock, each pairing is a breeding scheme. Since stock is finite
     # when specified, the output is given as keys that are used to specify
     # the sex of the genotyped individual involved in pairing
-    pairings: list[BreedingScheme | SexedGenotypePairing]
+    pairings: list[BreedingScheme | SexedBreedingScheme]
     if available_breeding_stock is None:
         breeding_schemes = sorted(list(offspring_per_scheme.keys()), key=str)
         pairings = list(breeding_schemes)
@@ -263,9 +263,9 @@ def _optimise_n_matings(
         for genotype, stock in available_breeding_stock.items():
             females = []
             males = []
-            for male, female in sexed_pairings:
-                females.append(int(female == genotype))
-                males.append(int(male == genotype))
+            for sexed_pairing in sexed_pairings:
+                females.append(int(sexed_pairing.female_genotype == genotype))
+                males.append(int(sexed_pairing.male_genotype == genotype))
             stock_constraints.append(
                 LinearConstraint(males, ub=stock.n_males, lb=0)
             )
@@ -298,7 +298,7 @@ def _optimise_n_matings(
     # (with integrality=1 option above), but are still returned as floats,
     # so convert to true int(). Pairings with 0 matings are left out, to make
     # the output easier to read at a glance.
-    n_matings_per_scheme: dict[BreedingScheme | SexedGenotypePairing, int] = {}
+    n_matings_per_scheme: dict[BreedingScheme | SexedBreedingScheme, int] = {}
     for pairing, n_matings in zip(pairings, optimised_result.x):
         if round(n_matings) == 0:
             continue
@@ -313,7 +313,7 @@ def _get_pairings_from_breeding_stock(
     offspring_per_scheme: dict[BreedingScheme, ExpectedOffspring],
 ) -> tuple[
     list[BreedingScheme],
-    list[SexedGenotypePairing],
+    list[SexedBreedingScheme],
 ]:
     """Get the male x female pairings that can be set up from the stock.
 
@@ -330,10 +330,10 @@ def _get_pairings_from_breeding_stock(
 
     Returns
     -------
-    tuple[list[BreedingScheme], list[SexedGenotypePairing]]
+    tuple[list[BreedingScheme], list[SexedBreedingScheme]]
         Returns 2 items, with one entry per possible pairing:
             - the breeding scheme of each pairing
-            - each pairing, as a SexedGenotypePairing of (male genotype,
+            - each pairing, as a SexedBreedingScheme of (male genotype,
               female genotype)
 
     Raises
@@ -357,7 +357,7 @@ def _get_pairings_from_breeding_stock(
             ):
                 breeding_schemes.append(scheme)
                 pairings.append(
-                    SexedGenotypePairing(male_genotype, female_genotype)
+                    SexedBreedingScheme(male_genotype, female_genotype)
                 )
 
     if not pairings:
