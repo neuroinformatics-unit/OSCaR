@@ -1,7 +1,7 @@
-oscar\_colony.colony\_management.pyrat.standardise.WildtypeSymbol
-=================================================================
+oscar\_colony.colony\_management.colony\_settings.WildtypeSymbol
+================================================================
 
-.. currentmodule:: oscar_colony.colony_management.pyrat.standardise
+.. currentmodule:: oscar_colony.colony_management.colony_settings
 
 .. autoclass:: WildtypeSymbol
    :members:

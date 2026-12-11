@@ -1,0 +1,6 @@
+oscar\_colony.optimise.breeding\_timeline.InfeasibleTimelineError
+=================================================================
+
+.. currentmodule:: oscar_colony.optimise.breeding_timeline
+
+.. autoexception:: InfeasibleTimelineError

@@ -19,3 +19,10 @@ oscar\_colony.optimise.breeding\_timeline
    
       BreedingTimings
    
+   .. rubric:: Exceptions
+
+   .. autosummary::
+      :toctree:
+   
+      InfeasibleTimelineError
+   

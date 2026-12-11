@@ -11,4 +11,5 @@
    :template: custom-module.rst
    :recursive:
 
+   colony_settings
    pyrat

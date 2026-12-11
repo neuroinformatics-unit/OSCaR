@@ -1,0 +1,25 @@
+oscar\_colony.breeding\_scheme.SexedBreedingScheme
+==================================================
+
+.. currentmodule:: oscar_colony.breeding_scheme
+
+.. autoclass:: SexedBreedingScheme
+   :members:
+   :inherited-members:
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~SexedBreedingScheme.__init__
+      ~SexedBreedingScheme.breeding_scheme
+   
+   
+
+   
+   
+   

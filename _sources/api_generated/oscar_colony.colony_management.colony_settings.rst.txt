@@ -1,0 +1,14 @@
+oscar\_colony.colony\_management.colony\_settings
+=================================================
+
+.. automodule:: oscar_colony.colony_management.colony_settings
+
+   
+   .. rubric:: Classes
+
+   .. autosummary::
+      :toctree:
+      :template: custom-class.rst
+   
+      WildtypeSymbol
+   

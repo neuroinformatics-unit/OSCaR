@@ -25,20 +25,20 @@
   </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="../../../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
-<link href="../../../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+  <link href="../../../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../../../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="../../../_static/sphinx_autodoc_typehints.css?v=057ac668" />
     <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=6a604523" />
   
   <!-- So that users can add custom icons -->
-  <script defer src="../../../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../../../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
-<link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+  <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../../_static/documentation_options.js?v=3bbcec59"></script>
+    <script src="../../../_static/documentation_options.js?v=9fc46840"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../_static/design-tabs.js?v=fcb327ea"></script>
@@ -119,7 +119,7 @@
   
   
   
-    <p class="title logo__title">oscar-colony v0.0.12</p>
+    <p class="title logo__title">oscar-colony v0.0.13</p>
   
 </a></div>
     
@@ -397,7 +397,8 @@
     <span class="n">line_stats</span><span class="p">:</span> <span class="n">LineStatistics</span><span class="p">,</span>
     <span class="n">default_litter_size</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
     <span class="n">min_n_matings</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">3</span><span class="p">,</span>
-    <span class="n">min_n_offspring</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">10</span><span class="p">,</span>
+    <span class="n">min_n_genotyped_offspring</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">10</span><span class="p">,</span>
+    <span class="n">min_n_sexed_offspring</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">30</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="n">BreedingScheme</span><span class="p">,</span> <span class="n">ExpectedOffspring</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""For all possible breeding schemes for the given line, estimate the</span>
 <span class="sd">    number of offspring produced per mating.</span>
@@ -420,9 +421,14 @@
 <span class="sd">        specific breeding scheme, the average of the whole line will be used</span>
 <span class="sd">        instead. If the whole line also doesn't have enough matings, then</span>
 <span class="sd">        default_litter_size is used.</span>
-<span class="sd">    min_n_offspring: int, optional</span>
-<span class="sd">        Minimum number of offspring required from a breeding scheme to use</span>
-<span class="sd">        its measured proportion of each genotype / of males from line_stats.</span>
+<span class="sd">    min_n_genotyped_offspring: int, optional</span>
+<span class="sd">        Minimum number of genotyped offspring a breeding scheme needs before</span>
+<span class="sd">        its measured genotype proportions are used. Otherwise, the mendelian</span>
+<span class="sd">        ratio is used.</span>
+<span class="sd">    min_n_sexed_offspring: int, optional</span>
+<span class="sd">        Minimum number of sexed offspring a breeding scheme needs before its</span>
+<span class="sd">        measured proportion of males is used. Otherwise, the whole line's</span>
+<span class="sd">        proportion is used, or 0.5 if the line doesn't have enough either.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
@@ -446,11 +452,11 @@
         <span class="p">)</span>
 
         <span class="n">expected_offspring</span><span class="o">.</span><span class="n">proportion_male</span> <span class="o">=</span> <span class="n">_expected_proportion_of_males</span><span class="p">(</span>
-            <span class="n">breeding_scheme</span><span class="p">,</span> <span class="n">line_stats</span><span class="p">,</span> <span class="n">min_n_offspring</span>
+            <span class="n">breeding_scheme</span><span class="p">,</span> <span class="n">line_stats</span><span class="p">,</span> <span class="n">min_n_sexed_offspring</span>
         <span class="p">)</span>
 
         <span class="n">proportion_per_genotype</span> <span class="o">=</span> <span class="n">_expected_proportion_per_genotype</span><span class="p">(</span>
-            <span class="n">breeding_scheme</span><span class="p">,</span> <span class="n">line_stats</span><span class="p">,</span> <span class="n">min_n_offspring</span>
+            <span class="n">breeding_scheme</span><span class="p">,</span> <span class="n">line_stats</span><span class="p">,</span> <span class="n">min_n_genotyped_offspring</span>
         <span class="p">)</span>
 
         <span class="k">for</span> <span class="n">genotype</span><span class="p">,</span> <span class="n">proportion</span> <span class="ow">in</span> <span class="n">proportion_per_genotype</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
@@ -512,7 +518,7 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">_expected_proportion_per_genotype</span><span class="p">(</span>
     <span class="n">breeding_scheme</span><span class="p">:</span> <span class="n">BreedingScheme</span><span class="p">,</span>
     <span class="n">line_stats</span><span class="p">:</span> <span class="n">LineStatistics</span><span class="p">,</span>
-    <span class="n">minimum_n_offspring</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+    <span class="n">min_n_genotyped_offspring</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="n">Genotype</span><span class="p">,</span> <span class="o">...</span><span class="p">],</span> <span class="nb">float</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""Calculate the expected proportion of offspring of each genotype.</span>
 
@@ -526,7 +532,7 @@
 <span class="sd">        Breeding scheme to return proportions for</span>
 <span class="sd">    line_stats : LineStatistics</span>
 <span class="sd">        Summary line statistics from historical data</span>
-<span class="sd">    minimum_n_offspring: int</span>
+<span class="sd">    min_n_genotyped_offspring: int</span>
 <span class="sd">        The minimum number of genotyped offspring required for this breeding</span>
 <span class="sd">        scheme to use the genotyping ratio (measured from historical data).</span>
 <span class="sd">        Otherwise, defaults to theoretical mendelian ratio.</span>
@@ -545,7 +551,7 @@
     <span class="c1"># If there's enough recorded offspring, use the observed proportion</span>
     <span class="c1"># from historical data</span>
     <span class="k">if</span> <span class="p">(</span><span class="n">scheme_stats</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">and</span> <span class="p">(</span>
-        <span class="n">scheme_stats</span><span class="o">.</span><span class="n">total_n_genotyped_offspring</span> <span class="o">&gt;=</span> <span class="n">minimum_n_offspring</span>
+        <span class="n">scheme_stats</span><span class="o">.</span><span class="n">total_n_genotyped_offspring</span> <span class="o">&gt;=</span> <span class="n">min_n_genotyped_offspring</span>
     <span class="p">):</span>
         <span class="k">return</span> <span class="n">scheme_stats</span><span class="o">.</span><span class="n">proportion_offspring_per_genotype</span>
 
@@ -556,7 +562,7 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">_expected_proportion_of_males</span><span class="p">(</span>
     <span class="n">breeding_scheme</span><span class="p">:</span> <span class="n">BreedingScheme</span><span class="p">,</span>
     <span class="n">line_stats</span><span class="p">:</span> <span class="n">LineStatistics</span><span class="p">,</span>
-    <span class="n">min_n_offspring</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+    <span class="n">min_n_sexed_offspring</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Calculate the expected proportion of male offspring.</span>
 
@@ -570,7 +576,7 @@
 <span class="sd">        Breeding scheme to retrieve summary stats from</span>
 <span class="sd">    line_stats : LineStatistics</span>
 <span class="sd">        Summary line statistics from historical data</span>
-<span class="sd">    min_n_offspring: int</span>
+<span class="sd">    min_n_sexed_offspring: int</span>
 <span class="sd">        The minimum number of sexed offspring required to use the measured</span>
 <span class="sd">        proportion of males (from historical data). Otherwise, defaults</span>
 <span class="sd">        to 0.5.</span>
@@ -585,10 +591,10 @@
         <span class="n">breeding_scheme</span><span class="p">,</span> <span class="kc">None</span>
     <span class="p">)</span>
     <span class="k">if</span> <span class="p">(</span><span class="n">scheme_stats</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">and</span> <span class="p">(</span>
-        <span class="n">scheme_stats</span><span class="o">.</span><span class="n">total_n_sexed_offspring</span> <span class="o">&gt;=</span> <span class="n">min_n_offspring</span>
+        <span class="n">scheme_stats</span><span class="o">.</span><span class="n">total_n_sexed_offspring</span> <span class="o">&gt;=</span> <span class="n">min_n_sexed_offspring</span>
     <span class="p">):</span>
         <span class="k">return</span> <span class="n">scheme_stats</span><span class="o">.</span><span class="n">proportion_male</span>
-    <span class="k">elif</span> <span class="n">line_stats</span><span class="o">.</span><span class="n">total_n_sexed_offspring</span> <span class="o">&gt;=</span> <span class="n">min_n_offspring</span><span class="p">:</span>
+    <span class="k">elif</span> <span class="n">line_stats</span><span class="o">.</span><span class="n">total_n_sexed_offspring</span> <span class="o">&gt;=</span> <span class="n">min_n_sexed_offspring</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">line_stats</span><span class="o">.</span><span class="n">proportion_male</span>
     <span class="k">else</span><span class="p">:</span>
         <span class="k">return</span> <span class="mf">0.5</span>
@@ -621,8 +627,8 @@
   </div>
   
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
-<script defer src="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">
@@ -655,7 +661,7 @@
         <div class="footer-item">
 <p class="theme-version">
   <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
-  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.24.0.
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.25.0.
 </p></div>
       
     </div>

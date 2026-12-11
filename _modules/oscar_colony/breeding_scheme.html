@@ -25,20 +25,20 @@
   </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="../../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
-<link href="../../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+  <link href="../../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="../../_static/sphinx_autodoc_typehints.css?v=057ac668" />
     <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=6a604523" />
   
   <!-- So that users can add custom icons -->
-  <script defer src="../../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
-<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=3bbcec59"></script>
+    <script src="../../_static/documentation_options.js?v=9fc46840"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../_static/design-tabs.js?v=fcb327ea"></script>
@@ -119,7 +119,7 @@
   
   
   
-    <p class="title logo__title">oscar-colony v0.0.12</p>
+    <p class="title logo__title">oscar-colony v0.0.13</p>
   
 </a></div>
     
@@ -447,12 +447,79 @@
 
 
 
+<div class="viewcode-block" id="SexedBreedingScheme">
+<a class="viewcode-back" href="../../api_generated/oscar_colony.breeding_scheme.SexedBreedingScheme.html#oscar_colony.breeding_scheme.SexedBreedingScheme">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">SexedBreedingScheme</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Class representing a particular breeding scheme delineated by sex.</span>
+
+<span class="sd">    e.g. male het x female hom, or male hom x female het"""</span>
+
+<div class="viewcode-block" id="SexedBreedingScheme.__init__">
+<a class="viewcode-back" href="../../api_generated/oscar_colony.breeding_scheme.SexedBreedingScheme.html#oscar_colony.breeding_scheme.SexedBreedingScheme.__init__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">male_genotype</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Genotype</span><span class="p">,</span> <span class="o">...</span><span class="p">],</span>
+        <span class="n">female_genotype</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Genotype</span><span class="p">,</span> <span class="o">...</span><span class="p">],</span>
+    <span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Create a breeding scheme from a male and female genotype.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        male_genotype : tuple[Genotype, ...]</span>
+<span class="sd">            Genotype of the male parent</span>
+<span class="sd">        female_genotype : tuple[Genotype, ...]</span>
+<span class="sd">            Genotype of the female parent</span>
+
+<span class="sd">        Raises</span>
+<span class="sd">        ------</span>
+<span class="sd">        ValueError</span>
+<span class="sd">            If the parent genotypes don't have the same length</span>
+<span class="sd">        """</span>
+
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">male_genotype</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="n">female_genotype</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="s2">"Both parents must have a genotype of the same length"</span>
+            <span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">male_genotype</span> <span class="o">=</span> <span class="n">male_genotype</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">female_genotype</span> <span class="o">=</span> <span class="n">female_genotype</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__eq__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">):</span>
+        <span class="k">return</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">male_genotype</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">female_genotype</span><span class="p">)</span> <span class="o">==</span> <span class="p">(</span>
+            <span class="n">other</span><span class="o">.</span><span class="n">male_genotype</span><span class="p">,</span>
+            <span class="n">other</span><span class="o">.</span><span class="n">female_genotype</span><span class="p">,</span>
+        <span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__hash__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="nb">hash</span><span class="p">((</span><span class="bp">self</span><span class="o">.</span><span class="n">male_genotype</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">female_genotype</span><span class="p">))</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="n">male_str</span> <span class="o">=</span> <span class="n">Genotype</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">male_genotype</span><span class="p">)</span>
+        <span class="n">female_str</span> <span class="o">=</span> <span class="n">Genotype</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">female_genotype</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">"male </span><span class="si">{</span><span class="n">male_str</span><span class="si">}</span><span class="s2"> x female </span><span class="si">{</span><span class="n">female_str</span><span class="si">}</span><span class="s2">"</span>
+
+<div class="viewcode-block" id="SexedBreedingScheme.breeding_scheme">
+<a class="viewcode-back" href="../../api_generated/oscar_colony.breeding_scheme.SexedBreedingScheme.html#oscar_colony.breeding_scheme.SexedBreedingScheme.breeding_scheme">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">breeding_scheme</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"BreedingScheme"</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Convert to a BreedingScheme, which doesn't track sex."""</span>
+        <span class="k">return</span> <span class="n">BreedingScheme</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">male_genotype</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">female_genotype</span><span class="p">)</span></div>
+</div>
+
+
+
 <div class="viewcode-block" id="BreedingScheme">
 <a class="viewcode-back" href="../../api_generated/oscar_colony.breeding_scheme.BreedingScheme.html#oscar_colony.breeding_scheme.BreedingScheme">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">BreedingScheme</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Class representing a particular breeding scheme, i.e. the breeding</span>
 <span class="sd">    of two specific parent genotypes.</span>
+
+<span class="sd">    A breeding scheme doesn't specify which parent genotype is male</span>
+<span class="sd">    and which is female. This means, for example, male WT x female HOM is</span>
+<span class="sd">    treated the same as male HOM x female WT.</span>
 <span class="sd">    """</span>
 
 <div class="viewcode-block" id="BreedingScheme.__init__">
@@ -697,54 +764,12 @@
         <span class="n">parent_genotypes</span><span class="p">,</span> <span class="mi">2</span>
     <span class="p">)</span>
 
-    <span class="k">for</span> <span class="n">combo</span> <span class="ow">in</span> <span class="n">breeding_combos</span><span class="p">:</span>
-        <span class="n">parent_1</span> <span class="o">=</span> <span class="n">combo</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
-        <span class="n">parent_2</span> <span class="o">=</span> <span class="n">combo</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
-
-        <span class="c1"># exclude combos that have wt for the same gene in both parents.</span>
-        <span class="c1"># e.g. for a 2 mutations scenario, we could generate wt, het x wt, hom.</span>
-        <span class="c1"># Here, both parents are wt for gene 1, so this is actually a 1</span>
-        <span class="c1"># mutation scenario and should be excluded.</span>
-        <span class="k">if</span> <span class="ow">not</span> <span class="n">_breeding_scheme_contains_wt_pairs</span><span class="p">(</span><span class="n">parent_1</span><span class="p">,</span> <span class="n">parent_2</span><span class="p">):</span>
-            <span class="n">breeding_schemes</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">BreedingScheme</span><span class="p">(</span><span class="n">parent_1</span><span class="p">,</span> <span class="n">parent_2</span><span class="p">))</span>
+    <span class="k">for</span> <span class="n">parent_1</span><span class="p">,</span> <span class="n">parent_2</span> <span class="ow">in</span> <span class="n">breeding_combos</span><span class="p">:</span>
+        <span class="n">breeding_schemes</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">BreedingScheme</span><span class="p">(</span><span class="n">parent_1</span><span class="p">,</span> <span class="n">parent_2</span><span class="p">))</span>
 
     <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Generated </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">breeding_schemes</span><span class="p">)</span><span class="si">}</span><span class="s2"> breeding schemes"</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">breeding_schemes</span></div>
 
-
-
-<span class="k">def</span><span class="w"> </span><span class="nf">_breeding_scheme_contains_wt_pairs</span><span class="p">(</span>
-    <span class="n">parent_1_genotype</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Genotype</span><span class="p">,</span> <span class="o">...</span><span class="p">],</span>
-    <span class="n">parent_2_genotype</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Genotype</span><span class="p">,</span> <span class="o">...</span><span class="p">],</span>
-<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Check if a given breeding scheme (parent_1 x parent_2) contains pairs of</span>
-<span class="sd">    wt alleles.</span>
-
-<span class="sd">    E.g. wt, het x wt, hom would return true as both parents are wt for the</span>
-<span class="sd">    first allele.</span>
-
-<span class="sd">    Parameters</span>
-<span class="sd">    ----------</span>
-<span class="sd">    parent_1_genotype : tuple[Genotype]</span>
-<span class="sd">        Genotype of parent 1 - tuple of one or more Genotype</span>
-<span class="sd">        (depending on number of mutations)</span>
-<span class="sd">    parent_2_genotype : tuple[Genotype]</span>
-<span class="sd">        Genotype of parent 2 - tuple of one or more Genotype</span>
-<span class="sd">        (depending on number of mutations)</span>
-
-<span class="sd">    Returns</span>
-<span class="sd">    -------</span>
-<span class="sd">    bool</span>
-<span class="sd">        Whether wt pairs are present.</span>
-<span class="sd">    """</span>
-
-    <span class="k">for</span> <span class="n">parent_1_allele</span><span class="p">,</span> <span class="n">parent_2_allele</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span>
-        <span class="n">parent_1_genotype</span><span class="p">,</span> <span class="n">parent_2_genotype</span>
-    <span class="p">):</span>
-        <span class="k">if</span> <span class="n">parent_1_allele</span> <span class="o">==</span> <span class="n">Genotype</span><span class="o">.</span><span class="n">WT</span> <span class="ow">and</span> <span class="n">parent_2_allele</span> <span class="o">==</span> <span class="n">Genotype</span><span class="o">.</span><span class="n">WT</span><span class="p">:</span>
-            <span class="k">return</span> <span class="kc">True</span>
-
-    <span class="k">return</span> <span class="kc">False</span>
 </pre></div>
 
                 </article>
@@ -774,8 +799,8 @@
   </div>
   
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
-<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">
@@ -808,7 +833,7 @@
         <div class="footer-item">
 <p class="theme-version">
   <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
-  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.24.0.
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.25.0.
 </p></div>
       
     </div>
