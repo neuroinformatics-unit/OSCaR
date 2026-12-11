@@ -1,3 +1,5 @@
+from collections.abc import Sequence
+
 import numpy as np
 from scipy.optimize import LinearConstraint, milp
 
@@ -180,16 +182,14 @@ def _optimise_n_matings(
     # Without stock, any breeding scheme can be used. Since stock is finite
     # when specified, SexedBreedingScheme is used instead to specify which
     # parent genotype is male and which is female
-    breeding_schemes: list[BreedingScheme | SexedBreedingScheme]
+    breeding_schemes: Sequence[BreedingScheme | SexedBreedingScheme]
     if available_breeding_stock is None:
         breeding_schemes = sorted(list(offspring_per_scheme.keys()), key=str)
     else:
-        breeding_schemes = list(
-            _get_sexed_breeding_schemes_from_stock(
-                available_breeding_stock,
-                required_n_per_genotype,
-                offspring_per_scheme,
-            )
+        breeding_schemes = _get_sexed_breeding_schemes_from_stock(
+            available_breeding_stock,
+            required_n_per_genotype,
+            offspring_per_scheme,
         )
 
     # Coefficients of the objective function we want to minimise. This will
