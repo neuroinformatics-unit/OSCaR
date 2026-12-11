@@ -234,11 +234,8 @@ def _optimise_n_matings(
 
     for breeding_scheme in breeding_schemes:
         if isinstance(breeding_scheme, SexedBreedingScheme):
-            expected_offspring = offspring_per_scheme[
-                breeding_scheme.breeding_scheme()
-            ]
-        else:
-            expected_offspring = offspring_per_scheme[breeding_scheme]
+            breeding_scheme = breeding_scheme.breeding_scheme()
+        expected_offspring = offspring_per_scheme[breeding_scheme]
         objective_coefficients.append(
             expected_offspring.total_n  # litter size
         )

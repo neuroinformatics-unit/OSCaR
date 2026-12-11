@@ -401,13 +401,13 @@ def test_breeding_scheme_equality():
 def test_sexed_breeding_scheme(male, female, expected_string):
     """Check SexedBreedingScheme tracks the sex of each genotype pair,
     providing the same BreedingScheme either way round."""
-    pairing = SexedBreedingScheme(male, female)
+    sexed_breeding_scheme = SexedBreedingScheme(male, female)
     swapped = SexedBreedingScheme(female, male)
 
-    assert repr(pairing) == expected_string
-    assert pairing == SexedBreedingScheme(male, female)
-    assert pairing != swapped
-    assert pairing.breeding_scheme() == swapped.breeding_scheme()
+    assert repr(sexed_breeding_scheme) == expected_string
+    assert sexed_breeding_scheme == SexedBreedingScheme(male, female)
+    assert sexed_breeding_scheme != swapped
+    assert sexed_breeding_scheme.breeding_scheme() == swapped.breeding_scheme()
 
 
 @pytest.mark.parametrize("scheme_class", [BreedingScheme, SexedBreedingScheme])

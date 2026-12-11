@@ -36,7 +36,7 @@ def n_matings_1_mutation():
 
 @pytest.fixture
 def n_matings_1_mutation_sexed(n_matings_1_mutation):
-    """Convert n_matings_1_mutation to use male x female pairings as keys."""
+    """Convert n_matings_1_mutation to use SexedBreedingScheme as keys."""
     return {
         SexedBreedingScheme(
             scheme.parent_1_genotype, scheme.parent_2_genotype
