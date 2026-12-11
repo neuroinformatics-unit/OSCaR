@@ -23,7 +23,8 @@ def calculate_optimal_scheme(
     line_stats: LineStatistics,
     default_litter_size: int,
     min_n_matings: int = 3,
-    min_n_offspring: int = 10,
+    min_n_genotyped_offspring: int = 10,
+    min_n_sexed_offspring: int = 30,
     available_breeding_stock: dict[tuple[Genotype, ...], SexSplit]
     | None = None,
 ) -> tuple[dict[BreedingScheme | SexedBreedingScheme, int], SurplusSummary]:
@@ -48,12 +49,14 @@ def calculate_optimal_scheme(
         specific breeding scheme, the average of the whole line will be used
         instead. If the whole line also doesn't have enough matings, then
         default_litter_size is used.
-    min_n_offspring: int, optional
-        Minimum number of offspring required from a breeding scheme to use
-        its measured proportion of each genotype / of males from line_stats.
-        If not met, the mendelian ratio is used for all genotype proportions,
-        and the proportion of males is set as the average across the whole line
-        or, if the line also doesn't meet min_n_offspring, as 0.5.
+    min_n_genotyped_offspring: int, optional
+        Minimum number of genotyped offspring a breeding scheme needs before
+        its measured genotype proportions are used. Otherwise, the mendelian
+        ratio is used.
+    min_n_sexed_offspring: int, optional
+        Minimum number of sexed offspring a breeding scheme needs before its
+        measured proportion of males is used. Otherwise, the whole line's
+        proportion is used, or 0.5 if the line doesn't have enough either.
     available_breeding_stock : dict[tuple[Genotype, ...], SexSplit], optional
         Breeders in stock per genotype, as a SexSplit of (n_males,
         n_females). If None, assumed infinite breeding stock.
@@ -72,7 +75,8 @@ def calculate_optimal_scheme(
     offspring_per_scheme = estimate_n_offspring_per_mating(
         line_stats,
         default_litter_size=default_litter_size,
-        min_n_offspring=min_n_offspring,
+        min_n_genotyped_offspring=min_n_genotyped_offspring,
+        min_n_sexed_offspring=min_n_sexed_offspring,
         min_n_matings=min_n_matings,
     )
 
