@@ -3,6 +3,7 @@ import pytest
 from oscar_colony.breeding_scheme import (
     BreedingScheme,
     Genotype,
+    SexedBreedingScheme,
     generate_breeding_schemes,
 )
 
@@ -378,6 +379,43 @@ def test_breeding_scheme_equality():
     assert BreedingScheme(
         parent_1_genotype, parent_2_genotype
     ) != BreedingScheme(parent_2_genotype, parent_2_genotype)
+
+
+@pytest.mark.parametrize(
+    "male, female, expected_string",
+    [
+        pytest.param(
+            (Genotype.HET,),
+            (Genotype.HOM,),
+            "male het x female hom",
+            id="1 mutation",
+        ),
+        pytest.param(
+            (Genotype.WT, Genotype.HET),
+            (Genotype.HOM, Genotype.HOM),
+            "male wt_het x female hom_hom",
+            id="2 mutations",
+        ),
+    ],
+)
+def test_sexed_breeding_scheme(male, female, expected_string):
+    """Check SexedBreedingScheme tracks the sex of each genotype pair,
+    providing the same BreedingScheme either way round."""
+    sexed_breeding_scheme = SexedBreedingScheme(male, female)
+    swapped = SexedBreedingScheme(female, male)
+
+    assert repr(sexed_breeding_scheme) == expected_string
+    assert sexed_breeding_scheme == SexedBreedingScheme(male, female)
+    assert sexed_breeding_scheme != swapped
+    assert sexed_breeding_scheme.breeding_scheme() == swapped.breeding_scheme()
+
+
+@pytest.mark.parametrize("scheme_class", [BreedingScheme, SexedBreedingScheme])
+def test_mismatched_genotype_lengths(scheme_class):
+    """Check BreedingScheme and SexedBreedingScheme refuse parent genotypes
+    with a different number of mutations."""
+    with pytest.raises(ValueError, match="same length"):
+        scheme_class((Genotype.WT,), (Genotype.HET, Genotype.HOM))
 
 
 @pytest.mark.parametrize(

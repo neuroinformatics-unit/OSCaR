@@ -70,10 +70,68 @@ class Genotype(IntEnum):
         return "_".join(genotype_strings)
 
 
+class SexedBreedingScheme:
+    """
+    Class representing a particular breeding scheme delineated by sex.
+
+    e.g. male het x female hom, or male hom x female het"""
+
+    def __init__(
+        self,
+        male_genotype: tuple[Genotype, ...],
+        female_genotype: tuple[Genotype, ...],
+    ):
+        """Create a breeding scheme from a male and female genotype.
+
+        Parameters
+        ----------
+        male_genotype : tuple[Genotype, ...]
+            Genotype of the male parent
+        female_genotype : tuple[Genotype, ...]
+            Genotype of the female parent
+
+        Raises
+        ------
+        ValueError
+            If the parent genotypes don't have the same length
+        """
+
+        if len(male_genotype) != len(female_genotype):
+            raise ValueError(
+                "Both parents must have a genotype of the same length"
+            )
+
+        self.male_genotype = male_genotype
+        self.female_genotype = female_genotype
+
+    def __eq__(self, other):
+        return (self.male_genotype, self.female_genotype) == (
+            other.male_genotype,
+            other.female_genotype,
+        )
+
+    def __hash__(self):
+        return hash((self.male_genotype, self.female_genotype))
+
+    def __repr__(self):
+        male_str = Genotype.to_string(self.male_genotype)
+        female_str = Genotype.to_string(self.female_genotype)
+
+        return f"male {male_str} x female {female_str}"
+
+    def breeding_scheme(self) -> "BreedingScheme":
+        """Convert to a BreedingScheme, which doesn't track sex."""
+        return BreedingScheme(self.male_genotype, self.female_genotype)
+
+
 class BreedingScheme:
     """
     Class representing a particular breeding scheme, i.e. the breeding
     of two specific parent genotypes.
+
+    A breeding scheme doesn't specify which parent genotype is male
+    and which is female. This means, for example, male WT x female HOM is
+    treated the same as male HOM x female WT.
     """
 
     def __init__(

@@ -2,7 +2,11 @@ import platform
 
 import pytest
 
-from oscar_colony.breeding_scheme import BreedingScheme, Genotype
+from oscar_colony.breeding_scheme import (
+    BreedingScheme,
+    Genotype,
+    SexedBreedingScheme,
+)
 from oscar_colony.optimise.estimate_offspring import ExpectedOffspring
 from oscar_colony.optimise.surplus_summary import (
     GenotypeSurplus,
@@ -27,6 +31,17 @@ def n_matings_1_mutation():
         BreedingScheme("hom", "het"): 137,
         BreedingScheme("hom", "hom"): 16,
         BreedingScheme("wt", "het"): 422,
+    }
+
+
+@pytest.fixture
+def n_matings_1_mutation_sexed(n_matings_1_mutation):
+    """Convert n_matings_1_mutation to use SexedBreedingScheme as keys."""
+    return {
+        SexedBreedingScheme(
+            scheme.parent_1_genotype, scheme.parent_2_genotype
+        ): n_matings
+        for scheme, n_matings in n_matings_1_mutation.items()
     }
 
 
