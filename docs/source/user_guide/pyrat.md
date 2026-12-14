@@ -89,7 +89,7 @@ Some genotypes are ambiguous within PyRAT - the `wt_plus_or_minus` parameter of
 - `WildtypeSymbol.MINUS`: -/- genotypes are treated as WT, and +/+ as HOM
 
 ```python
-from oscar_colony.colony_management.pyrat.standardise import WildtypeSymbol
+from oscar_colony.colony_management.colony_settings import WildtypeSymbol
 
 standard_df = standardise_pyrat_csv(
     animal_df, wt_plus_or_minus=WildtypeSymbol.PLUS

@@ -1,7 +1,7 @@
 import itertools
 import logging
 from enum import IntEnum
-from typing import NamedTuple, Self
+from typing import Self
 
 import numpy as np
 
@@ -70,26 +70,68 @@ class Genotype(IntEnum):
         return "_".join(genotype_strings)
 
 
-class SexedGenotypePairing(NamedTuple):
+class SexedBreedingScheme:
     """
     Class representing a particular breeding scheme delineated by sex.
 
-    e.g. {male het x female hom: 4, male hom x female het: 4}"""
+    e.g. male het x female hom, or male hom x female het"""
 
-    male: tuple[Genotype, ...]
-    female: tuple[Genotype, ...]
+    def __init__(
+        self,
+        male_genotype: tuple[Genotype, ...],
+        female_genotype: tuple[Genotype, ...],
+    ):
+        """Create a breeding scheme from a male and female genotype.
+
+        Parameters
+        ----------
+        male_genotype : tuple[Genotype, ...]
+            Genotype of the male parent
+        female_genotype : tuple[Genotype, ...]
+            Genotype of the female parent
+
+        Raises
+        ------
+        ValueError
+            If the parent genotypes don't have the same length
+        """
+
+        if len(male_genotype) != len(female_genotype):
+            raise ValueError(
+                "Both parents must have a genotype of the same length"
+            )
+
+        self.male_genotype = male_genotype
+        self.female_genotype = female_genotype
+
+    def __eq__(self, other):
+        return (self.male_genotype, self.female_genotype) == (
+            other.male_genotype,
+            other.female_genotype,
+        )
+
+    def __hash__(self):
+        return hash((self.male_genotype, self.female_genotype))
 
     def __repr__(self):
-        male_str = Genotype.to_string(self.male)
-        female_str = Genotype.to_string(self.female)
+        male_str = Genotype.to_string(self.male_genotype)
+        female_str = Genotype.to_string(self.female_genotype)
 
         return f"male {male_str} x female {female_str}"
+
+    def breeding_scheme(self) -> "BreedingScheme":
+        """Convert to a BreedingScheme, which doesn't track sex."""
+        return BreedingScheme(self.male_genotype, self.female_genotype)
 
 
 class BreedingScheme:
     """
     Class representing a particular breeding scheme, i.e. the breeding
     of two specific parent genotypes.
+
+    A breeding scheme doesn't specify which parent genotype is male
+    and which is female. This means, for example, male WT x female HOM is
+    treated the same as male HOM x female WT.
     """
 
     def __init__(
@@ -325,50 +367,8 @@ def generate_breeding_schemes(
         parent_genotypes, 2
     )
 
-    for combo in breeding_combos:
-        parent_1 = combo[0]
-        parent_2 = combo[1]
-
-        # exclude combos that have wt for the same gene in both parents.
-        # e.g. for a 2 mutations scenario, we could generate wt, het x wt, hom.
-        # Here, both parents are wt for gene 1, so this is actually a 1
-        # mutation scenario and should be excluded.
-        if not _breeding_scheme_contains_wt_pairs(parent_1, parent_2):
-            breeding_schemes.append(BreedingScheme(parent_1, parent_2))
+    for parent_1, parent_2 in breeding_combos:
+        breeding_schemes.append(BreedingScheme(parent_1, parent_2))
 
     logger.info(f"Generated {len(breeding_schemes)} breeding schemes")
     return breeding_schemes
-
-
-def _breeding_scheme_contains_wt_pairs(
-    parent_1_genotype: tuple[Genotype, ...],
-    parent_2_genotype: tuple[Genotype, ...],
-) -> bool:
-    """Check if a given breeding scheme (parent_1 x parent_2) contains pairs of
-    wt alleles.
-
-    E.g. wt, het x wt, hom would return true as both parents are wt for the
-    first allele.
-
-    Parameters
-    ----------
-    parent_1_genotype : tuple[Genotype]
-        Genotype of parent 1 - tuple of one or more Genotype
-        (depending on number of mutations)
-    parent_2_genotype : tuple[Genotype]
-        Genotype of parent 2 - tuple of one or more Genotype
-        (depending on number of mutations)
-
-    Returns
-    -------
-    bool
-        Whether wt pairs are present.
-    """
-
-    for parent_1_allele, parent_2_allele in zip(
-        parent_1_genotype, parent_2_genotype
-    ):
-        if parent_1_allele == Genotype.WT and parent_2_allele == Genotype.WT:
-            return True
-
-    return False

@@ -3,8 +3,8 @@ import logging
 import pandas as pd
 import pytest
 
+from oscar_colony.colony_management.colony_settings import WildtypeSymbol
 from oscar_colony.colony_management.pyrat.standardise import (
-    WildtypeSymbol,
     standardise_pyrat_csv,
 )
 from tests.pooch_test_data import pooch_data_path

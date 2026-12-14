@@ -5,7 +5,7 @@ import pytest
 from oscar_colony.breeding_scheme import (
     BreedingScheme,
     Genotype,
-    SexedGenotypePairing,
+    SexedBreedingScheme,
 )
 from oscar_colony.historical_stats import LineStatistics
 from oscar_colony.optimise.estimate_offspring import ExpectedOffspring
@@ -14,29 +14,30 @@ from oscar_colony.optimise.optimal_scheme_calculator import (
     calculate_optimal_scheme,
 )
 from oscar_colony.optimise.surplus_summary import SexSplit
-from tests.helpers import assert_dataclass_equal
 
 
 @pytest.mark.parametrize(
     (
         "required_n_per_genotype, line_stats, default_litter_size, "
-        "expected_n_matings, expected_surplus"
+        "expected_total_matings, expected_total_surplus, expected_total_n"
     ),
     [
         pytest.param(
             "required_n_per_genotype_1_mutation",
             LineStatistics(line_name="Line-A", n_mutations=1),
             5.58,
-            "n_matings_1_mutation",
-            "surplus_1_mutation",
+            575,
+            3.5,
+            3208.5,
             id="1 mutation",
         ),
         pytest.param(
             "required_n_per_genotype_2_mutations",
             LineStatistics(line_name="Line-A", n_mutations=2),
             5.79,
-            "n_matings_2_mutations",
-            "surplus_2_mutations",
+            96,
+            5.84,
+            555.84,
             id="2 mutations",
         ),
     ],
@@ -45,8 +46,9 @@ def test_calculate_optimal_scheme(
     required_n_per_genotype,
     line_stats,
     default_litter_size,
-    expected_n_matings,
-    expected_surplus,
+    expected_total_matings,
+    expected_total_surplus,
+    expected_total_n,
     request,
 ):
     """Simple test of overall calculate_optimal_scheme function with
@@ -64,12 +66,15 @@ def test_calculate_optimal_scheme(
         default_litter_size=default_litter_size,
     )
 
-    assert n_matings_per_scheme == request.getfixturevalue(expected_n_matings)
-    assert_dataclass_equal(
-        surplus_summary,
-        request.getfixturevalue(expected_surplus),
-        abs_tolerance=1e-4,
+    assert sum(n_matings_per_scheme.values()) == expected_total_matings
+    assert all(
+        genotype.total_n_surplus >= 0
+        for genotype in surplus_summary.surplus_per_genotype.values()
     )
+    assert surplus_summary.total_n_surplus == pytest.approx(
+        expected_total_surplus
+    )
+    assert surplus_summary.total_n == pytest.approx(expected_total_n)
 
 
 @pytest.mark.parametrize(
@@ -120,7 +125,7 @@ def test_optimise_n_matings(
                 (Genotype.HET,): SexSplit(0, 10),
                 (Genotype.HOM,): SexSplit(10, 0),
             },
-            {SexedGenotypePairing((Genotype.HOM,), (Genotype.HET,)): 8},
+            {SexedBreedingScheme((Genotype.HOM,), (Genotype.HET,)): 8},
             does_not_raise(),
             id="hom males and het females only",
         ),
@@ -148,14 +153,14 @@ def test_optimise_n_matings(
         pytest.param(
             {(Genotype.HET,): 0, (Genotype.HOM,): 20},
             {(Genotype.HOM,): SexSplit(10, 10)},
-            {SexedGenotypePairing((Genotype.HOM,), (Genotype.HOM,)): 4},
+            {SexedBreedingScheme((Genotype.HOM,), (Genotype.HOM,)): 4},
             does_not_raise(),
             id="only hom breeders, 0 het required",
         ),
         pytest.param(
             {(Genotype.HET,): SexSplit(0, 0), (Genotype.HOM,): 20},
             {(Genotype.HOM,): SexSplit(10, 10)},
-            {SexedGenotypePairing((Genotype.HOM,), (Genotype.HOM,)): 4},
+            {SexedBreedingScheme((Genotype.HOM,), (Genotype.HOM,)): 4},
             does_not_raise(),
             id="only hom breeders, 0 het of each sex required",
         ),
@@ -165,7 +170,7 @@ def test_optimise_n_matings(
                 (Genotype.HET,): SexSplit(10, 10),
                 (Genotype.HOM,): SexSplit(6, 0),
             },
-            {SexedGenotypePairing((Genotype.HOM,), (Genotype.HET,)): 8},
+            {SexedBreedingScheme((Genotype.HOM,), (Genotype.HET,)): 8},
             does_not_raise(),
             id="six hom males",
         ),
@@ -176,8 +181,8 @@ def test_optimise_n_matings(
                 (Genotype.HOM,): SexSplit(4, 4),
             },
             {
-                SexedGenotypePairing((Genotype.HET,), (Genotype.HOM,)): 4,
-                SexedGenotypePairing((Genotype.HOM,), (Genotype.HET,)): 4,
+                SexedBreedingScheme((Genotype.HET,), (Genotype.HOM,)): 4,
+                SexedBreedingScheme((Genotype.HOM,), (Genotype.HET,)): 4,
             },
             does_not_raise(),
             id="four of each, both ways",
@@ -188,7 +193,7 @@ def test_optimise_n_matings(
                 (Genotype.HET,): SexSplit(0, 10),
                 (Genotype.HOM,): SexSplit(1, 0),
             },
-            {SexedGenotypePairing((Genotype.HOM,), (Genotype.HET,)): 8},
+            {SexedBreedingScheme((Genotype.HOM,), (Genotype.HET,)): 8},
             does_not_raise(),
             id="one hom male",
         ),

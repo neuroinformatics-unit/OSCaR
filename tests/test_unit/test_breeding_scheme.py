@@ -3,7 +3,7 @@ import pytest
 from oscar_colony.breeding_scheme import (
     BreedingScheme,
     Genotype,
-    SexedGenotypePairing,
+    SexedBreedingScheme,
     generate_breeding_schemes,
 )
 
@@ -14,6 +14,7 @@ from oscar_colony.breeding_scheme import (
         pytest.param(
             1,
             [
+                BreedingScheme((Genotype.WT,), (Genotype.WT,)),
                 BreedingScheme((Genotype.WT,), (Genotype.HOM,)),
                 BreedingScheme((Genotype.WT,), (Genotype.HET,)),
                 BreedingScheme((Genotype.HOM,), (Genotype.HOM,)),
@@ -26,16 +27,37 @@ from oscar_colony.breeding_scheme import (
             2,
             [
                 BreedingScheme(
+                    (Genotype.WT, Genotype.WT), (Genotype.WT, Genotype.WT)
+                ),
+                BreedingScheme(
+                    (Genotype.WT, Genotype.WT), (Genotype.WT, Genotype.HOM)
+                ),
+                BreedingScheme(
+                    (Genotype.WT, Genotype.WT), (Genotype.WT, Genotype.HET)
+                ),
+                BreedingScheme(
+                    (Genotype.WT, Genotype.WT), (Genotype.HOM, Genotype.WT)
+                ),
+                BreedingScheme(
                     (Genotype.WT, Genotype.WT), (Genotype.HOM, Genotype.HOM)
                 ),
                 BreedingScheme(
                     (Genotype.WT, Genotype.WT), (Genotype.HOM, Genotype.HET)
                 ),
                 BreedingScheme(
+                    (Genotype.WT, Genotype.WT), (Genotype.HET, Genotype.WT)
+                ),
+                BreedingScheme(
                     (Genotype.WT, Genotype.WT), (Genotype.HET, Genotype.HOM)
                 ),
                 BreedingScheme(
                     (Genotype.WT, Genotype.WT), (Genotype.HET, Genotype.HET)
+                ),
+                BreedingScheme(
+                    (Genotype.WT, Genotype.HOM), (Genotype.WT, Genotype.HOM)
+                ),
+                BreedingScheme(
+                    (Genotype.WT, Genotype.HOM), (Genotype.WT, Genotype.HET)
                 ),
                 BreedingScheme(
                     (Genotype.WT, Genotype.HOM), (Genotype.HOM, Genotype.WT)
@@ -56,6 +78,9 @@ from oscar_colony.breeding_scheme import (
                     (Genotype.WT, Genotype.HOM), (Genotype.HET, Genotype.HET)
                 ),
                 BreedingScheme(
+                    (Genotype.WT, Genotype.HET), (Genotype.WT, Genotype.HET)
+                ),
+                BreedingScheme(
                     (Genotype.WT, Genotype.HET), (Genotype.HOM, Genotype.WT)
                 ),
                 BreedingScheme(
@@ -74,10 +99,16 @@ from oscar_colony.breeding_scheme import (
                     (Genotype.WT, Genotype.HET), (Genotype.HET, Genotype.HET)
                 ),
                 BreedingScheme(
+                    (Genotype.HOM, Genotype.WT), (Genotype.HOM, Genotype.WT)
+                ),
+                BreedingScheme(
                     (Genotype.HOM, Genotype.WT), (Genotype.HOM, Genotype.HOM)
                 ),
                 BreedingScheme(
                     (Genotype.HOM, Genotype.WT), (Genotype.HOM, Genotype.HET)
+                ),
+                BreedingScheme(
+                    (Genotype.HOM, Genotype.WT), (Genotype.HET, Genotype.WT)
                 ),
                 BreedingScheme(
                     (Genotype.HOM, Genotype.WT), (Genotype.HET, Genotype.HOM)
@@ -113,6 +144,9 @@ from oscar_colony.breeding_scheme import (
                     (Genotype.HOM, Genotype.HET), (Genotype.HET, Genotype.HET)
                 ),
                 BreedingScheme(
+                    (Genotype.HET, Genotype.WT), (Genotype.HET, Genotype.WT)
+                ),
+                BreedingScheme(
                     (Genotype.HET, Genotype.WT), (Genotype.HET, Genotype.HOM)
                 ),
                 BreedingScheme(
@@ -140,6 +174,12 @@ def test_generate_breeding_schemes(n_mutations, expected_schemes):
 @pytest.mark.parametrize(
     "parent_1_genotype, parent_2_genotype, expected_ratios",
     [
+        pytest.param(
+            (Genotype.WT,),
+            (Genotype.WT,),
+            {(Genotype.WT,): 1},
+            id="WT x WT",
+        ),
         pytest.param(
             (Genotype.WT,),
             (Genotype.HET,),
@@ -358,15 +398,24 @@ def test_breeding_scheme_equality():
         ),
     ],
 )
-def test_sexed_genotype_pairing(male, female, expected_string):
-    """Check SexedGenotypePairing tracks the sex of each genotype pair,
+def test_sexed_breeding_scheme(male, female, expected_string):
+    """Check SexedBreedingScheme tracks the sex of each genotype pair,
     providing the same BreedingScheme either way round."""
-    pairing = SexedGenotypePairing(male, female)
-    swapped = SexedGenotypePairing(female, male)
+    sexed_breeding_scheme = SexedBreedingScheme(male, female)
+    swapped = SexedBreedingScheme(female, male)
 
-    assert repr(pairing) == expected_string
-    assert pairing != swapped
-    assert BreedingScheme(*pairing) == BreedingScheme(*swapped)
+    assert repr(sexed_breeding_scheme) == expected_string
+    assert sexed_breeding_scheme == SexedBreedingScheme(male, female)
+    assert sexed_breeding_scheme != swapped
+    assert sexed_breeding_scheme.breeding_scheme() == swapped.breeding_scheme()
+
+
+@pytest.mark.parametrize("scheme_class", [BreedingScheme, SexedBreedingScheme])
+def test_mismatched_genotype_lengths(scheme_class):
+    """Check BreedingScheme and SexedBreedingScheme refuse parent genotypes
+    with a different number of mutations."""
+    with pytest.raises(ValueError, match="same length"):
+        scheme_class((Genotype.WT,), (Genotype.HET, Genotype.HOM))
 
 
 @pytest.mark.parametrize(

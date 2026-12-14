@@ -2,9 +2,10 @@ from datetime import date, timedelta
 
 import pytest
 
-from oscar_colony.breeding_scheme import Genotype, SexedGenotypePairing
+from oscar_colony.breeding_scheme import Genotype, SexedBreedingScheme
 from oscar_colony.optimise.breeding_timeline import (
     BreedingTimings,
+    InfeasibleTimelineError,
     calculate_breeding_timeline,
 )
 from oscar_colony.optimise.surplus_summary import SexSplit
@@ -51,7 +52,7 @@ def test_calculate_breeding_timeline(
     "n_matings_per_scheme, available_breeding_stock, timings, expected_n_days",
     [
         pytest.param(
-            {SexedGenotypePairing((Genotype.HOM,), (Genotype.HET,)): 10},
+            {SexedBreedingScheme((Genotype.HOM,), (Genotype.HET,)): 10},
             {
                 (Genotype.HET,): SexSplit(0, 10),
                 (Genotype.HOM,): SexSplit(1, 0),
@@ -61,7 +62,7 @@ def test_calculate_breeding_timeline(
             id="1 male, 10 litters - 5 sessions",
         ),
         pytest.param(
-            {SexedGenotypePairing((Genotype.HOM,), (Genotype.HET,)): 9},
+            {SexedBreedingScheme((Genotype.HOM,), (Genotype.HET,)): 9},
             {
                 (Genotype.HET,): SexSplit(0, 10),
                 (Genotype.HOM,): SexSplit(1, 0),
@@ -71,7 +72,7 @@ def test_calculate_breeding_timeline(
             id="1 male, 9 litters - 5 sessions",
         ),
         pytest.param(
-            {SexedGenotypePairing((Genotype.HOM,), (Genotype.HET,)): 4},
+            {SexedBreedingScheme((Genotype.HOM,), (Genotype.HET,)): 4},
             {
                 (Genotype.HET,): SexSplit(0, 10),
                 (Genotype.HOM,): SexSplit(1, 0),
@@ -81,7 +82,7 @@ def test_calculate_breeding_timeline(
             id="1 male, 4 litters, pairs - 4 sessions",
         ),
         pytest.param(
-            {SexedGenotypePairing((Genotype.HOM,), (Genotype.HET,)): 5},
+            {SexedBreedingScheme((Genotype.HOM,), (Genotype.HET,)): 5},
             {
                 (Genotype.HET,): SexSplit(0, 10),
                 (Genotype.HOM,): SexSplit(3, 0),
@@ -92,9 +93,9 @@ def test_calculate_breeding_timeline(
         ),
         pytest.param(
             {
-                SexedGenotypePairing((Genotype.HOM,), (Genotype.HET,)): 4,
-                SexedGenotypePairing((Genotype.HOM,), (Genotype.HOM,)): 2,
-                SexedGenotypePairing((Genotype.HET,), (Genotype.HET,)): 3,
+                SexedBreedingScheme((Genotype.HOM,), (Genotype.HET,)): 4,
+                SexedBreedingScheme((Genotype.HOM,), (Genotype.HOM,)): 2,
+                SexedBreedingScheme((Genotype.HET,), (Genotype.HET,)): 3,
             },
             {
                 (Genotype.HET,): SexSplit(1, 10),
@@ -118,22 +119,29 @@ def test_calculate_breeding_timeline_stock(
 
 
 @pytest.mark.parametrize(
-    "target_age_days, target_date, timings",
+    "target_age_days, target_date, timings, expected_error",
     [
         pytest.param(
-            30, TODAY + timedelta(days=49), BreedingTimings(), id="too soon"
+            30,
+            TODAY + timedelta(days=49),
+            BreedingTimings(),
+            InfeasibleTimelineError,
+            id="too soon",
         ),
-        pytest.param(-10, None, BreedingTimings(), id="negative age"),
+        pytest.param(
+            -10, None, BreedingTimings(), ValueError, id="negative age"
+        ),
         pytest.param(
             30,
             None,
             BreedingTimings(gestation_days=-10),
+            ValueError,
             id="negative gestation",
         ),
     ],
 )
 def test_calculate_breeding_timeline_invalid(
-    target_age_days, target_date, timings
+    target_age_days, target_date, timings, expected_error
 ):
-    with pytest.raises(ValueError):
+    with pytest.raises(expected_error):
         calculate_breeding_timeline(target_age_days, target_date, timings)

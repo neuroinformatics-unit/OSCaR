@@ -4,9 +4,13 @@ from datetime import date, timedelta
 from oscar_colony.breeding_scheme import (
     BreedingScheme,
     Genotype,
-    SexedGenotypePairing,
+    SexedBreedingScheme,
 )
 from oscar_colony.optimise.surplus_summary import SexSplit
+
+
+class InfeasibleTimelineError(Exception):
+    """Raised when the required timeline is infeasible."""
 
 
 @dataclass
@@ -19,7 +23,7 @@ def calculate_breeding_timeline(
     target_age_days: int,
     target_date: date | None = None,
     timings: BreedingTimings = BreedingTimings(),
-    n_matings_per_scheme: dict[BreedingScheme | SexedGenotypePairing, int]
+    n_matings_per_scheme: dict[BreedingScheme | SexedBreedingScheme, int]
     | None = None,
     available_breeding_stock: dict[tuple[Genotype, ...], SexSplit]
     | None = None,
@@ -42,8 +46,8 @@ def calculate_breeding_timeline(
         Date the animals are needed by. If None - asap.
     timings : BreedingTimings, optional
         Breeding timings to use.
-    n_matings_per_scheme : dict[SexedGenotypePairing, int], optional
-        Number of matings per male x female pairing, from
+    n_matings_per_scheme : dict[SexedBreedingScheme, int], optional
+        Number of matings per breeding scheme, from
         calculate_optimal_scheme. If None, all matings happen at once.
     available_breeding_stock : dict[tuple[Genotype, ...], SexSplit], optional
         Breeders in stock per genotype, as a SexSplit of (n_males,
@@ -58,8 +62,9 @@ def calculate_breeding_timeline(
     Raises
     ------
     ValueError
-        If there isn't enough time between today and target_date, or
-        target_age_days or gestation_days is negative.
+        If target_age_days or gestation_days is negative.
+    InfeasibleTimelineError
+        If there isn't enough time between today and target_date.
     """
     if target_age_days < 0 or timings.gestation_days < 0:
         raise ValueError(
@@ -72,10 +77,10 @@ def calculate_breeding_timeline(
         and available_breeding_stock is not None
     ):
         n_litters_per_male: dict[tuple[Genotype, ...], int] = {}
-        for pairing, n_matings in n_matings_per_scheme.items():
-            assert isinstance(pairing, SexedGenotypePairing)
-            n_litters_per_male[pairing.male] = (
-                n_litters_per_male.get(pairing.male, 0) + n_matings
+        for scheme, n_matings in n_matings_per_scheme.items():
+            assert isinstance(scheme, SexedBreedingScheme)
+            n_litters_per_male[scheme.male_genotype] = (
+                n_litters_per_male.get(scheme.male_genotype, 0) + n_matings
             )
 
         for male, n_litters in n_litters_per_male.items():
@@ -98,6 +103,6 @@ def calculate_breeding_timeline(
 
     breeding_start_date = target_date - calculated_days_deadline
     if breeding_start_date < today:
-        raise ValueError(f"Can't be ready by {target_date}")
+        raise InfeasibleTimelineError(f"Can't be ready by {target_date}")
 
     return breeding_start_date, target_date

@@ -1,26 +1,14 @@
 import logging
 import re
-from enum import StrEnum
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
 from oscar_colony.breeding_scheme import BreedingScheme, Genotype
+from oscar_colony.colony_management.colony_settings import WildtypeSymbol
 
 logger = logging.getLogger(__name__)
-
-
-class WildtypeSymbol(StrEnum):
-    """Which of PyRAT's ambiguous +/+ and -/- genotypes represents wildtype.
-
-    Some pyRAT instances record genotypes as +/+ or -/-, without stating which
-    is wildtype. Whichever symbol is chosen as wildtype, the other is
-    treated as homozygous.
-    """
-
-    PLUS = "+/+"
-    MINUS = "-/-"
 
 
 def standardise_pyrat_csv(
