@@ -303,9 +303,11 @@ def calculate_historical_stats_for_line(
     )
 
     # Use total_n_offspring for litter size (including un-genotyped)
-    line_stats.average_litter_size = (
-        line_stats.total_n_offspring / line_stats.total_n_successful_matings
-    )
+    if line_stats.total_n_successful_matings > 0:
+        line_stats.average_litter_size = (
+            line_stats.total_n_offspring
+            / line_stats.total_n_successful_matings
+        )
 
     sex_counts = line_data["offspring_sex"].value_counts()
     _calc_proportion_of_males(sex_counts, line_stats)
