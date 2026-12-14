@@ -22,9 +22,9 @@ Each row represents one animal with columns:
 - `mutation_1` / `mutation_2`...: the names of the mutations for this line (these should be identical, and in the same order, across all animals from the same line)
 
     For all genotype columns below, the number of values is equal to `n_mutations` and is given in the order of the mutation names `mutation_1`, `mutation_2`...:
-- `genotype_offspring`: the genotype of the animal. `wt`, `het` or `hom` _only_, separated by underscores.
-- `genotype_father`: the genotype of the animal's father. `wt`, `het` or `hom` _only_, separated by underscores.
-- `genotype_mother`: the genotype of the animal's mother. `wt`, `het` or `hom` _only_, separated by underscores.
+- `genotype_offspring`: the genotype of the animal. `wt`, `het`, `hom` or `unknown`.
+- `genotype_father`: the genotype of the animal's father. `wt`, `het`, `hom` or `unknown`.
+- `genotype_mother`: the genotype of the animal's mother. `wt`, `het`, `hom` or `unknown`.
 
 ## Mutations
 
@@ -45,10 +45,14 @@ In the example above, all animals had one father and one mother - but OSCaR does
 
 Here we have added one extra column for `ID_mother_2`.
 
-Note: there should still only be one `genotype_mother` and one `genotype_father` column, as the genotypes of all parents of the same sex should be identical. If they are not, then there's no unambiguous way of determining the breeding scheme that animal came from.
+Note: there should still only be one `genotype_mother` and one `genotype_father` column, as the genotypes of all parents of the same sex should be identical. If they are not, then there's no unambiguous way of determining the breeding scheme that animal came from, and the parent genotypes should be set to `unknown` (see below).
 
-All animals must have at least one mother and one father listed.
+Animals with no mother or father listed should leave the parent ID and genotype values empty. They are still counted in the line totals, but aren't assigned to a breeding scheme.
 
 ## Un-genotyped animals
 
 Un-genotyped animals can also be included by leaving the `genotype_offspring` value empty for a particular row. These animals will still be included in appropriate parts of the {class}`~oscar_colony.historical_stats.LineStatistics`.
+
+## Unknown genotypes
+
+If a genotype was recorded but can't be trusted (e.g. `Tg`), set the whole value to `unknown` rather than leaving it empty. Animals labelled `unknown` are still counted towards litter size and sex ratio, but not towards genotype totals. Animals with an `unknown` parent genotype are still counted in the line totals, but aren't assigned to a breeding scheme.
