@@ -7,6 +7,9 @@ import numpy as np
 
 logger = logging.getLogger(__name__)
 
+# For ambiguous genotypes, that are still populated. Fill with unknown
+UNKNOWN_GENOTYPE = "unknown"
+
 
 class Genotype(IntEnum):
     """Genotype status: homozygous (HOM), heterozygous (HET) or WT (wildtype).
