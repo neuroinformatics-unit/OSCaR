@@ -128,14 +128,15 @@ def _optimise_n_matings(
     sum(n_of_genotype_offspring_per_mating * proportion_female *
     n_matings_per_scheme) >= required_n_females_for_genotype
 
-    If available_breeding_stock is given, there are also two constraints per
-    genotype in stock, so that matings never use more breeders than are
-    available. Each mating uses one male and one female, so these are of form:
-    sum(n_matings_per_scheme using a male of genotype)
-      <= n_males_in_stock_for_genotype
-
+    If available_breeding_stock is given, there is also one constraint per
+    genotype in stock, so that matings never use more females than are
+    available. Each mating is one litter from one female, so these are of
+    form:
     sum(n_matings_per_scheme using a female of genotype)
       <= n_females_in_stock_for_genotype
+
+    Males don't limit the number of matings, only how long they take - see
+    calculate_breeding_timeline.
 
     Note: the solution given isn't guaranteed to be unique. There may be
     multiple combinations of different breeding schemes that result in the
@@ -152,8 +153,8 @@ def _optimise_n_matings(
         breeding scheme
     available_breeding_stock : dict[tuple[Genotype, ...], SexSplit], optional
         Breeders in stock per genotype, as a SexSplit of (n_males,
-        n_females). Each mating uses one male and one female. If None,
-        assumed infinite breeding stock.
+        n_females). Each mating uses one female. If None, assumed infinite
+        breeding stock.
 
     Returns
     -------
@@ -264,19 +265,14 @@ def _optimise_n_matings(
         ub=np.inf,  # no upper limit on values
     )
 
-    # matings can't use more males / females of a genotype than are in stock
+    # restricting by only number of females, males cannot be limiting factor
     stock_constraints = []
     if available_breeding_stock is not None:
         for genotype, stock in available_breeding_stock.items():
             females = []
-            males = []
             for scheme in breeding_schemes:
                 if isinstance(scheme, SexedBreedingScheme):
                     females.append(int(scheme.female_genotype == genotype))
-                    males.append(int(scheme.male_genotype == genotype))
-            stock_constraints.append(
-                LinearConstraint(males, ub=stock.n_males, lb=0)
-            )
             stock_constraints.append(
                 LinearConstraint(females, ub=stock.n_females, lb=0)
             )
