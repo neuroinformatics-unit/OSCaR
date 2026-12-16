@@ -183,6 +183,9 @@ class LineStatistics:
             DataFrame summarising number/proportion per genotype
         """
 
+        if len(self.stats_per_breeding_scheme) == 0:
+            return pd.DataFrame(columns=["Scheme"])
+
         scheme_dfs = []
         for scheme, stats in self.stats_per_breeding_scheme.items():
             if use_number:
@@ -302,11 +305,12 @@ def calculate_historical_stats_for_line(
         genotypes.groupby(genotypes).size().to_dict()
     )
 
-    # Use total_n_offspring for litter size (including un-genotyped)
+    n_offspring_with_mother = (
+        line_data.filter(regex=r"^ID_mother_").notna().any(axis=1).sum()
+    )
     if line_stats.total_n_successful_matings > 0:
         line_stats.average_litter_size = (
-            line_stats.total_n_offspring
-            / line_stats.total_n_successful_matings
+            n_offspring_with_mother / line_stats.total_n_successful_matings
         )
 
     sex_counts = line_data["offspring_sex"].value_counts()
