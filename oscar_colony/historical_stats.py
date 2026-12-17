@@ -1,9 +1,11 @@
 import logging
 from dataclasses import dataclass, field
 
+import numpy as np
 import pandas as pd
 
 from oscar_colony.breeding_scheme import (
+    UNKNOWN_GENOTYPE,
     BreedingScheme,
     Genotype,
 )
@@ -181,6 +183,9 @@ class LineStatistics:
             DataFrame summarising number/proportion per genotype
         """
 
+        if len(self.stats_per_breeding_scheme) == 0:
+            return pd.DataFrame(columns=["Scheme"])
+
         scheme_dfs = []
         for scheme, stats in self.stats_per_breeding_scheme.items():
             if use_number:
@@ -245,7 +250,7 @@ def calculate_historical_stats_for_line(
 
     line_data = standardised_data.loc[
         standardised_data.line_name == line_name, :
-    ]
+    ].copy()
     if len(line_data) == 0:
         raise ValueError(f"No data for {line_name} found")
 
@@ -253,9 +258,19 @@ def calculate_historical_stats_for_line(
         f"Calculating historical stats for line '{line_name}' with "
         f"{len(line_data)} offspring records"
     )
-    breeding_schemes = line_data.apply(_create_breeding_scheme, axis=1)
-    data_with_schemes = line_data.copy()
-    data_with_schemes["breeding_scheme"] = breeding_schemes
+
+    # Stats treat unknown genotypes the same as missing ones
+    genotype_cols = line_data.filter(regex=r"^genotype_").columns
+    line_data[genotype_cols] = line_data[genotype_cols].replace(
+        UNKNOWN_GENOTYPE, np.nan
+    )
+
+    data_with_schemes = line_data.dropna(
+        subset=["genotype_father", "genotype_mother"]
+    ).copy()
+    data_with_schemes["breeding_scheme"] = data_with_schemes.apply(
+        _create_breeding_scheme, axis=1, result_type="reduce"
+    )
 
     # Get mutation column names in numeric order e.g. mutation_1, mutation_2...
     mutation_cols = sorted(line_data.filter(regex=r"^mutation_\d+$").columns)
@@ -278,28 +293,25 @@ def calculate_historical_stats_for_line(
         )
 
         line_stats.stats_per_breeding_scheme[breeding_scheme] = scheme_stats
-        line_stats.total_n_successful_matings += (
-            scheme_stats.n_successful_matings
-        )
 
-        # Update summary of number of offspring per genotype across entire line
-        for (
-            genotype,
-            n_offspring,
-        ) in scheme_stats.n_offspring_per_genotype.items():
-            if genotype in line_stats.total_n_offspring_per_genotype:
-                line_stats.total_n_offspring_per_genotype[genotype] += (
-                    n_offspring
-                )
-            else:
-                line_stats.total_n_offspring_per_genotype[genotype] = (
-                    n_offspring
-                )
-
-    # Use total_n_offspring for litter size (including un-genotyped)
-    line_stats.average_litter_size = (
-        line_stats.total_n_offspring / line_stats.total_n_successful_matings
+    # Count line totals over every offspring
+    line_stats.total_n_successful_matings = _calc_n_successful_matings(
+        line_data
     )
+    genotypes = line_data.genotype_offspring.dropna().apply(
+        Genotype.from_string
+    )
+    line_stats.total_n_offspring_per_genotype = (
+        genotypes.groupby(genotypes).size().to_dict()
+    )
+
+    n_offspring_with_mother = (
+        line_data.filter(regex=r"^ID_mother_").notna().any(axis=1).sum()
+    )
+    if line_stats.total_n_successful_matings > 0:
+        line_stats.average_litter_size = (
+            n_offspring_with_mother / line_stats.total_n_successful_matings
+        )
 
     sex_counts = line_data["offspring_sex"].value_counts()
     _calc_proportion_of_males(sex_counts, line_stats)
@@ -367,21 +379,7 @@ def _historical_stats_for_breeding_scheme(
     )
     stats.n_breeding_pairs = breeding_pairs.drop_duplicates().shape[0]
 
-    # n_successful_matings: unique (mother_id, date_of_birth) pairs.
-    mothers_with_date = (
-        scheme_data[mother_cols + ["date_of_birth"]]
-        .melt(
-            id_vars=["date_of_birth"],
-            value_vars=mother_cols,
-            value_name="mother_id",
-        )
-        .dropna(subset=["mother_id"])
-    )
-    stats.n_successful_matings = (
-        mothers_with_date[["mother_id", "date_of_birth"]]
-        .drop_duplicates()
-        .shape[0]
-    )
+    stats.n_successful_matings = _calc_n_successful_matings(scheme_data)
     stats.total_n_offspring = len(scheme_data)
 
     genotyped_rows = scheme_data.loc[~scheme_data.genotype_offspring.isna()]
@@ -416,6 +414,26 @@ def _historical_stats_for_breeding_scheme(
         proportion = n_offspring / stats.total_n_genotyped_offspring
         stats.proportion_offspring_per_genotype[genotype] = proportion
     return stats
+
+
+def _calc_n_successful_matings(data: pd.DataFrame) -> int:
+    """Count successful matings as unique (mother_id, date_of_birth) pairs."""
+
+    mother_cols = [c for c in data.columns if c.startswith("ID_mother_")]
+    mothers_with_date = (
+        data[mother_cols + ["date_of_birth"]]
+        .melt(
+            id_vars=["date_of_birth"],
+            value_vars=mother_cols,
+            value_name="mother_id",
+        )
+        .dropna(subset=["mother_id"])
+    )
+    return (
+        mothers_with_date[["mother_id", "date_of_birth"]]
+        .drop_duplicates()
+        .shape[0]
+    )
 
 
 def _calc_proportion_of_males(
