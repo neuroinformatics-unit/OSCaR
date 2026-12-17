@@ -498,7 +498,7 @@ def _make_combined_genotype_column_for_identifier(
     new_col_name = f"genotype_{identifier_key}"
 
     line_data[new_col_name] = pd.Series(dtype=str)
-    genotyped_rows = ~pivoted_mutations.isna().all(axis=1)
+    genotyped_rows = ~pivoted_mutations[unique_mutations].isna().all(axis=1)
     line_data.loc[genotyped_rows, new_col_name] = pivoted_mutations.loc[
         genotyped_rows, unique_mutations
     ].agg("_".join, axis=1)
