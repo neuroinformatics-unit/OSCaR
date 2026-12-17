@@ -7,6 +7,7 @@ import pandas as pd
 from oscar_colony.breeding_scheme import (
     BreedingScheme,
     Genotype,
+    SexedBreedingScheme,
 )
 from oscar_colony.optimise.estimate_offspring import ExpectedOffspring
 
@@ -178,7 +179,7 @@ def _initialise_genotype_surplus(
 
 def create_surplus_summary(
     required_n_per_genotype: dict[tuple[Genotype, ...], int | SexSplit],
-    n_matings_per_scheme: dict[BreedingScheme, int],
+    n_matings_per_scheme: dict[BreedingScheme | SexedBreedingScheme, int],
     offspring_per_scheme: dict[BreedingScheme, ExpectedOffspring],
 ) -> SurplusSummary:
     """Create a summary of the total and surplus numbers for the
@@ -190,7 +191,7 @@ def create_surplus_summary(
         Required number of individuals per genotype. Each value is either an
         int (where male / female isn't requested), or a SexSplit of
         (n_males, n_females).
-    n_matings_per_scheme : dict[BreedingScheme, int]
+    n_matings_per_scheme : dict[BreedingScheme | SexedBreedingScheme, int]
         Optimal number of matings per breeding scheme
     offspring_per_scheme : dict[BreedingScheme, ExpectedOffspring]
         The estimated number of offspring produced per mating of each
@@ -226,6 +227,8 @@ def create_surplus_summary(
 
     # Get number of expected offspring overall / per genotype
     for breeding_scheme, n_matings in n_matings_per_scheme.items():
+        if isinstance(breeding_scheme, SexedBreedingScheme):
+            breeding_scheme = breeding_scheme.breeding_scheme()
         expected_offspring = offspring_per_scheme[breeding_scheme]
         total_n = expected_offspring.total_n * n_matings
         proportion_male = expected_offspring.proportion_male

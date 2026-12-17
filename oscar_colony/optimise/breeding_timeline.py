@@ -2,6 +2,10 @@ from dataclasses import dataclass
 from datetime import date, timedelta
 
 
+class InfeasibleTimelineError(Exception):
+    """Raised when the required timeline is infeasible."""
+
+
 @dataclass
 class BreedingTimings:
     gestation_days: int = 20
@@ -36,8 +40,9 @@ def calculate_breeding_timeline(
     Raises
     ------
     ValueError
-        If there isn't enough time between today and target_date, or
-        target_age_days or gestation_days is negative.
+        If target_age_days or gestation_days is negative.
+    InfeasibleTimelineError
+        If there isn't enough time between today and target_date.
     """
     if target_age_days < 0 or timings.gestation_days < 0:
         raise ValueError(
@@ -53,6 +58,6 @@ def calculate_breeding_timeline(
 
     breeding_start_date = target_date - calculated_days_deadline
     if breeding_start_date < today:
-        raise ValueError(f"Can't be ready by {target_date}")
+        raise InfeasibleTimelineError(f"Can't be ready by {target_date}")
 
     return breeding_start_date, target_date
