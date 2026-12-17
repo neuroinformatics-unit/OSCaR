@@ -66,6 +66,27 @@ def test_calculate_breeding_timeline(
             ValueError,
             id="negative gestation",
         ),
+        pytest.param(
+            30,
+            None,
+            BreedingTimings(days_to_remate_after_birth=-1),
+            ValueError,
+            id="negative days to remate",
+        ),
+        pytest.param(
+            30,
+            None,
+            BreedingTimings(male_move_interval_days=-1),
+            ValueError,
+            id="negative move interval",
+        ),
+        pytest.param(
+            30,
+            None,
+            BreedingTimings(max_females_per_male=0),
+            ValueError,
+            id="no females per male",
+        ),
     ],
 )
 def test_calculate_breeding_timeline_invalid(

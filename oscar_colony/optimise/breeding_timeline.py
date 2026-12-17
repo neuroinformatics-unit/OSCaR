@@ -9,6 +9,13 @@ class InfeasibleTimelineError(Exception):
 @dataclass
 class BreedingTimings:
     gestation_days: int = 20
+    days_to_remate_after_birth: int = 1
+    max_females_per_male: int = 2
+    male_move_interval_days: int = 12
+
+    @property
+    def time_between_litters_days(self) -> int:
+        return self.gestation_days + self.days_to_remate_after_birth
 
 
 def calculate_breeding_timeline(
@@ -40,14 +47,23 @@ def calculate_breeding_timeline(
     Raises
     ------
     ValueError
-        If target_age_days or gestation_days is negative.
+        If target_age_days or any of the timings is negative, or
+        max_females_per_male is below 1.
     InfeasibleTimelineError
         If there isn't enough time between today and target_date.
     """
-    if target_age_days < 0 or timings.gestation_days < 0:
-        raise ValueError(
-            "Target age and gestation duration must be non-negative"
+    if (
+        min(
+            target_age_days,
+            timings.gestation_days,
+            timings.days_to_remate_after_birth,
+            timings.male_move_interval_days,
         )
+        < 0
+    ):
+        raise ValueError("Target age and timings must be non-negative")
+    if timings.max_females_per_male < 1:
+        raise ValueError("Each male needs at least one female")
 
     calculated_days_deadline = timedelta(
         days=timings.gestation_days + target_age_days
