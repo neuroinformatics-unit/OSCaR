@@ -2,20 +2,24 @@ from datetime import date, timedelta
 
 import pytest
 
+from oscar_colony.breeding_scheme import Genotype
 from oscar_colony.optimise.breeding_timeline import (
     BreedingTimings,
     InfeasibleTimelineError,
     calculate_breeding_timeline,
 )
+from oscar_colony.optimise.surplus_summary import SexSplit
 
 TODAY = date.today()
 
 
 @pytest.mark.parametrize(
-    "timings, target_date, expected_pairing_date, expected_ready_date",
+    "timings, target_date, available_breeding_stock, expected_pairing_date, "
+    "expected_ready_date",
     [
         pytest.param(
             BreedingTimings(),
+            None,
             None,
             TODAY,
             TODAY + timedelta(days=50),
@@ -24,6 +28,7 @@ TODAY = date.today()
         pytest.param(
             BreedingTimings(),
             TODAY + timedelta(days=100),
+            None,
             TODAY + timedelta(days=50),
             TODAY + timedelta(days=100),
             id="target date",
@@ -31,19 +36,39 @@ TODAY = date.today()
         pytest.param(
             BreedingTimings(gestation_days=5),
             None,
+            None,
             TODAY,
             TODAY + timedelta(days=35),
             id="custom gestation",
         ),
+        pytest.param(
+            BreedingTimings(),
+            None,
+            {
+                (Genotype.HOM,): SexSplit(10, 0),
+                (Genotype.WT,): SexSplit(50, 0),
+            },
+            TODAY,
+            TODAY + timedelta(days=134),
+            id="male moves",
+        ),
     ],
 )
 def test_calculate_breeding_timeline(
-    timings, target_date, expected_pairing_date, expected_ready_date
+    timings,
+    target_date,
+    available_breeding_stock,
+    expected_pairing_date,
+    expected_ready_date,
+    n_matings_1_mutation_sexed,
 ):
-    assert calculate_breeding_timeline(30, target_date, timings) == (
-        expected_pairing_date,
-        expected_ready_date,
-    )
+    assert calculate_breeding_timeline(
+        30,
+        target_date,
+        timings,
+        n_matings_1_mutation_sexed,
+        available_breeding_stock,
+    ) == (expected_pairing_date, expected_ready_date)
 
 
 @pytest.mark.parametrize(
