@@ -42,6 +42,14 @@ TODAY = date.today()
             id="custom gestation",
         ),
         pytest.param(
+            BreedingTimings(pairing_to_mating_days=3),
+            None,
+            None,
+            TODAY,
+            TODAY + timedelta(days=53),
+            id="pairing delay",
+        ),
+        pytest.param(
             BreedingTimings(),
             None,
             {
@@ -104,6 +112,13 @@ def test_calculate_breeding_timeline(
             BreedingTimings(male_move_interval_days=-1),
             ValueError,
             id="negative move interval",
+        ),
+        pytest.param(
+            30,
+            None,
+            BreedingTimings(pairing_to_mating_days=-1),
+            ValueError,
+            id="negative pairing delay",
         ),
         pytest.param(
             30,

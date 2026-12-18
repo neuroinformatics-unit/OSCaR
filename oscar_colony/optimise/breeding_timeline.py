@@ -14,6 +14,7 @@ class InfeasibleTimelineError(Exception):
 @dataclass
 class BreedingTimings:
     gestation_days: int = 20
+    pairing_to_mating_days: int = 0
     days_to_remate_after_birth: int = 1
     max_females_per_male: int = 2
     male_move_interval_days: int = 12
@@ -70,6 +71,7 @@ def calculate_breeding_timeline(
         min(
             target_age_days,
             timings.gestation_days,
+            timings.pairing_to_mating_days,
             timings.days_to_remate_after_birth,
             timings.male_move_interval_days,
         )
@@ -96,6 +98,7 @@ def calculate_breeding_timeline(
 
     calculated_days_deadline = timedelta(
         days=(n_groups - 1) * timings.male_move_interval_days
+        + timings.pairing_to_mating_days
         + timings.gestation_days
         + target_age_days
     )
