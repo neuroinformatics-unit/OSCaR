@@ -53,12 +53,25 @@ TODAY = date.today()
             BreedingTimings(),
             None,
             {
-                (Genotype.HOM,): SexSplit(10, 0),
+                (Genotype.HOM,): SexSplit(10, 20),
                 (Genotype.WT,): SexSplit(50, 0),
+                (Genotype.HET,): SexSplit(0, 300),
             },
             TODAY,
             TODAY + timedelta(days=134),
             id="male moves",
+        ),
+        pytest.param(
+            BreedingTimings(),
+            None,
+            {
+                (Genotype.HOM,): SexSplit(10, 20),
+                (Genotype.WT,): SexSplit(50, 0),
+                (Genotype.HET,): SexSplit(0, 50),
+            },
+            TODAY,
+            TODAY + timedelta(days=281),
+            id="repeat litters",
         ),
     ],
 )
@@ -109,7 +122,7 @@ def test_calculate_breeding_timeline(
         pytest.param(
             30,
             None,
-            BreedingTimings(male_move_interval_days=-1),
+            BreedingTimings(male_moves=-1),
             ValueError,
             id="negative move interval",
         ),

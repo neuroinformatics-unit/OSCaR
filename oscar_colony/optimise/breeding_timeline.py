@@ -17,10 +17,10 @@ class BreedingTimings:
     pairing_to_mating_days: int = 0
     days_to_remate_after_birth: int = 1
     max_females_per_male: int = 2
-    male_move_interval_days: int = 12
+    male_moves: int = 12
 
     @property
-    def time_between_litters_days(self) -> int:
+    def days_between_litters(self) -> int:
         return self.gestation_days + self.days_to_remate_after_birth
 
 
@@ -50,8 +50,9 @@ def calculate_breeding_timeline(
         Number of matings per breeding scheme. If None, or no
         available_breeding_stock, all matings happen at once.
     available_breeding_stock : dict[tuple[Genotype, ...], SexSplit], optional
-        Breeders in stock per genotype. Males move to a new group of
-        females every male_move_interval_days.
+        Breeders in stock per genotype. Males move to a new group of females
+        every male_moves, and females have another litter every
+        days_between_litters.
 
     Returns
     -------
@@ -73,7 +74,7 @@ def calculate_breeding_timeline(
             timings.gestation_days,
             timings.pairing_to_mating_days,
             timings.days_to_remate_after_birth,
-            timings.male_move_interval_days,
+            timings.male_moves,
         )
         < 0
     ):
@@ -81,23 +82,14 @@ def calculate_breeding_timeline(
     if timings.max_females_per_male < 1:
         raise ValueError("Each male needs at least one female")
 
-    # the male genotype with the most groups of females sets the deadline
-    n_groups = 1
+    delay_days = 0
     if n_matings_per_scheme and available_breeding_stock:
-        n_litters: dict[tuple[Genotype, ...], int] = {}
-        for scheme, n_matings in n_matings_per_scheme.items():
-            genotype = scheme.male_genotype
-            n_litters[genotype] = n_litters.get(genotype, 0) + n_matings
-
-        for genotype, n in n_litters.items():
-            n_per_group = (
-                timings.max_females_per_male
-                * available_breeding_stock[genotype].n_males
-            )
-            n_groups = max(n_groups, int(np.ceil(n / n_per_group)))
+        delay_days = _calculate_delay_days(
+            n_matings_per_scheme, available_breeding_stock, timings
+        )
 
     calculated_days_deadline = timedelta(
-        days=(n_groups - 1) * timings.male_move_interval_days
+        days=delay_days
         + timings.pairing_to_mating_days
         + timings.gestation_days
         + target_age_days
@@ -111,3 +103,49 @@ def calculate_breeding_timeline(
         raise InfeasibleTimelineError(f"Can't be ready by {target_date}")
 
     return breeding_start_date, target_date
+
+
+def _calculate_delay_days(
+    n_matings_per_scheme: dict[SexedBreedingScheme, int],
+    available_breeding_stock: dict[tuple[Genotype, ...], SexSplit],
+    timings: BreedingTimings,
+) -> int:
+    """
+    Calculate the days until the last session of matings can start.
+
+    Parameters
+    ----------
+    n_matings_per_scheme : dict[SexedBreedingScheme, int]
+        Number of matings per breeding scheme.
+    available_breeding_stock : dict[tuple[Genotype, ...], SexSplit]
+        Breeders in stock per genotype.
+    timings : BreedingTimings
+        Breeding timings to use.
+
+    Returns
+    -------
+    int
+        Days from the first session to the last, for the slowest parent
+        genotype.
+    """
+    n_litters: dict[tuple[tuple[Genotype, ...], str], int] = {}
+    for scheme, n_matings in n_matings_per_scheme.items():
+        for parent in [
+            (scheme.male_genotype, "m"),
+            (scheme.female_genotype, "f"),
+        ]:
+            n_litters[parent] = n_litters.get(parent, 0) + n_matings
+
+    delay_days = 0
+    for (genotype, sex), n in n_litters.items():
+        stock = available_breeding_stock[genotype]
+        if sex == "m":
+            n_per_session = timings.max_females_per_male * stock.n_males
+            interval = timings.male_moves
+        else:
+            n_per_session = stock.n_females
+            interval = timings.days_between_litters
+        n_sessions = int(np.ceil(n / n_per_session))
+        delay_days = max(delay_days, (n_sessions - 1) * interval)
+
+    return delay_days
