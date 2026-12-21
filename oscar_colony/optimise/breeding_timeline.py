@@ -18,10 +18,23 @@ class BreedingTimings:
     days_to_remate_after_birth: int = 1
     max_females_per_male: int = 2
     male_moves: int = 12
+    breeder_age_days: int = 42
+    max_breeding_age_days: int = 84
 
     @property
     def days_between_litters(self) -> int:
         return self.gestation_days + self.days_to_remate_after_birth
+
+    @property
+    def max_matings_per_male(self) -> int:
+        breeding_days = self.max_breeding_age_days - self.breeder_age_days
+        n_sessions = breeding_days // self.male_moves + 1
+        return self.max_females_per_male * n_sessions
+
+    @property
+    def max_litters_per_female(self) -> int:
+        breeding_days = self.max_breeding_age_days - self.breeder_age_days
+        return breeding_days // self.days_between_litters + 1
 
 
 def calculate_breeding_timeline(

@@ -9,6 +9,7 @@ from oscar_colony.breeding_scheme import (
     SexedBreedingScheme,
 )
 from oscar_colony.historical_stats import LineStatistics
+from oscar_colony.optimise.breeding_timeline import BreedingTimings
 from oscar_colony.optimise.estimate_offspring import (
     ExpectedOffspring,
     estimate_n_offspring_per_mating,
@@ -29,6 +30,7 @@ def calculate_optimal_scheme(
     min_n_sexed_offspring: int = 30,
     available_breeding_stock: dict[tuple[Genotype, ...], SexSplit]
     | None = None,
+    timings: BreedingTimings = BreedingTimings(),
 ) -> tuple[dict[BreedingScheme | SexedBreedingScheme, int], SurplusSummary]:
     """Calculate the optimal combination of breeding schemes to produce
     the required_n_per_genotype.
@@ -62,6 +64,9 @@ def calculate_optimal_scheme(
     available_breeding_stock : dict[tuple[Genotype, ...], SexSplit], optional
         Breeders in stock per genotype, as a SexSplit of (n_males,
         n_females). If None, assumed infinite breeding stock.
+    timings : BreedingTimings, optional
+        Breeding timings, used to limit how many times each breeder in stock
+        can mate before reaching max_breeding_age_days.
 
     Returns
     -------
@@ -83,7 +88,10 @@ def calculate_optimal_scheme(
     )
 
     n_matings_per_scheme = _optimise_n_matings(
-        required_n_per_genotype, offspring_per_scheme, available_breeding_stock
+        required_n_per_genotype,
+        offspring_per_scheme,
+        available_breeding_stock,
+        timings,
     )
 
     surplus_summary = create_surplus_summary(
@@ -98,6 +106,7 @@ def _optimise_n_matings(
     offspring_per_scheme: dict[BreedingScheme, ExpectedOffspring],
     available_breeding_stock: dict[tuple[Genotype, ...], SexSplit]
     | None = None,
+    timings: BreedingTimings = BreedingTimings(),
 ) -> dict[BreedingScheme | SexedBreedingScheme, int]:
     """Calculate the optimal number of matings of each breeding scheme to
     meet the required_genotypes.
@@ -129,13 +138,13 @@ def _optimise_n_matings(
     n_matings_per_scheme) >= required_n_females_for_genotype
 
     If available_breeding_stock is given, there are also two constraints per
-    genotype in stock, so that matings never use more breeders than are
-    available. Each mating uses one male and one female, so these are of form:
+    genotype in stock, so that breeders never mate more times than they can
+    before reaching max_breeding_age_days. These are of form:
     sum(n_matings_per_scheme using a male of genotype)
-      <= n_males_in_stock_for_genotype
+      <= n_males_in_stock_for_genotype * max_matings_per_male
 
     sum(n_matings_per_scheme using a female of genotype)
-      <= n_females_in_stock_for_genotype
+      <= n_females_in_stock_for_genotype * max_litters_per_female
 
     Note: the solution given isn't guaranteed to be unique. There may be
     multiple combinations of different breeding schemes that result in the
@@ -154,6 +163,9 @@ def _optimise_n_matings(
         Breeders in stock per genotype, as a SexSplit of (n_males,
         n_females). Each mating uses one male and one female. If None,
         assumed infinite breeding stock.
+    timings : BreedingTimings, optional
+        Breeding timings, used to limit how many times each breeder in stock
+        can mate before reaching max_breeding_age_days.
 
     Returns
     -------
@@ -264,7 +276,7 @@ def _optimise_n_matings(
         ub=np.inf,  # no upper limit on values
     )
 
-    # matings can't use more males / females of a genotype than are in stock
+    # breeders can't mate after a specified age
     stock_constraints = []
     if available_breeding_stock is not None:
         for genotype, stock in available_breeding_stock.items():
@@ -275,10 +287,18 @@ def _optimise_n_matings(
                     females.append(int(scheme.female_genotype == genotype))
                     males.append(int(scheme.male_genotype == genotype))
             stock_constraints.append(
-                LinearConstraint(males, ub=stock.n_males, lb=0)
+                LinearConstraint(
+                    males,
+                    ub=stock.n_males * timings.max_matings_per_male,
+                    lb=0,
+                )
             )
             stock_constraints.append(
-                LinearConstraint(females, ub=stock.n_females, lb=0)
+                LinearConstraint(
+                    females,
+                    ub=stock.n_females * timings.max_litters_per_female,
+                    lb=0,
+                )
             )
 
     # By default milp has bounds of 0-infinity for variables (i.e. the
