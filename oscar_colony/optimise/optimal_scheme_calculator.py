@@ -146,6 +146,10 @@ def _optimise_n_matings(
     sum(n_matings_per_scheme using a female of genotype)
       <= n_females_in_stock_for_genotype * max_litters_per_female
 
+    With stock, this is solved with each breeder mating once, then twice, and
+    so on. The first solution with the lowest surplus is used, so breeders are
+    only reused when it helps.
+
     Note: the solution given isn't guaranteed to be unique. There may be
     multiple combinations of different breeding schemes that result in the
     same total surplus.
@@ -276,39 +280,50 @@ def _optimise_n_matings(
         ub=np.inf,  # no upper limit on values
     )
 
-    # breeders can't mate after a specified age
-    stock_constraints = []
+    max_matings_per_breeder = 1
     if available_breeding_stock is not None:
-        for genotype, stock in available_breeding_stock.items():
-            females = []
-            males = []
-            for scheme in breeding_schemes:
-                if isinstance(scheme, SexedBreedingScheme):
-                    females.append(int(scheme.female_genotype == genotype))
-                    males.append(int(scheme.male_genotype == genotype))
-            stock_constraints.append(
-                LinearConstraint(
-                    males,
-                    ub=stock.n_males * timings.max_matings_per_male,
-                    lb=0,
-                )
-            )
-            stock_constraints.append(
-                LinearConstraint(
-                    females,
-                    ub=stock.n_females * timings.max_litters_per_female,
-                    lb=0,
-                )
-            )
+        max_matings_per_breeder = max(
+            1, timings.max_matings_per_male, timings.max_litters_per_female
+        )
 
-    # By default milp has bounds of 0-infinity for variables (i.e. the
-    # n_matings) so no need to specify further here.
-    optimised_result = milp(
-        objective_coefficients,
-        integrality=1,  # returned values for n of matings must be integers
-        constraints=[required_n_constraints, *stock_constraints],
-        options={"mip_rel_gap": 0},
-    )
+    # use each breeder once, then allow more matings per breeder
+    solutions = []
+    for n_matings_per_breeder in range(1, max_matings_per_breeder + 1):
+        # breeders can't mate after a specified age
+        n_per_male = min(n_matings_per_breeder, timings.max_matings_per_male)
+        n_per_female = min(
+            n_matings_per_breeder, timings.max_litters_per_female
+        )
+        stock_constraints = []
+        if available_breeding_stock is not None:
+            for genotype, stock in available_breeding_stock.items():
+                females = []
+                males = []
+                for scheme in breeding_schemes:
+                    if isinstance(scheme, SexedBreedingScheme):
+                        females.append(int(scheme.female_genotype == genotype))
+                        males.append(int(scheme.male_genotype == genotype))
+                stock_constraints.append(
+                    LinearConstraint(
+                        males, ub=stock.n_males * n_per_male, lb=0
+                    )
+                )
+                stock_constraints.append(
+                    LinearConstraint(
+                        females, ub=stock.n_females * n_per_female, lb=0
+                    )
+                )
+
+        # By default milp has bounds of 0-infinity for variables (i.e. the
+        # n_matings) so no need to specify further here.
+        optimised_result = milp(
+            objective_coefficients,
+            integrality=1,  # returned values for n of matings must be integers
+            constraints=[required_n_constraints, *stock_constraints],
+            options={"mip_rel_gap": 0},
+        )
+        if optimised_result.success:
+            solutions.append(optimised_result)
 
     # MILP has status 2 = infeasible. From a too low stock count.
     if available_breeding_stock is not None and optimised_result.status == 2:
@@ -322,12 +337,15 @@ def _optimise_n_matings(
             f"{optimised_result.message}"
         )
 
+    # min returns the first of any ties, so the fewest matings per breeder
+    best_solution = min(solutions, key=lambda x: round(x.fun, 6))
+
     # Output number of matings are forced to be whole numbers
     # (with integrality=1 option above), but are still returned as floats,
     # so convert to true int(). Breeding schemes with 0 matings are left out,
     # to make the output easier to read at a glance.
     n_matings_per_scheme: dict[BreedingScheme | SexedBreedingScheme, int] = {}
-    for scheme, n_matings in zip(breeding_schemes, optimised_result.x):
+    for scheme, n_matings in zip(breeding_schemes, best_solution.x):
         if round(n_matings) == 0:
             continue
         n_matings_per_scheme[scheme] = round(n_matings)

@@ -197,6 +197,19 @@ def test_optimise_n_matings(
             pytest.raises(ValueError, match="Not enough breeders in stock"),
             id="one hom male, two het females",
         ),
+        pytest.param(
+            {(Genotype.HET,): 22, (Genotype.HOM,): 22},
+            {
+                (Genotype.HET,): SexSplit(2, 2),
+                (Genotype.HOM,): SexSplit(2, 2),
+            },
+            {
+                SexedBreedingScheme((Genotype.HET,), (Genotype.HOM,)): 4,
+                SexedBreedingScheme((Genotype.HOM,), (Genotype.HET,)): 4,
+            },
+            does_not_raise(),
+            id="two of each, shared evenly",
+        ),
     ],
 )
 def test_optimise_n_matings_breeding_stock(
