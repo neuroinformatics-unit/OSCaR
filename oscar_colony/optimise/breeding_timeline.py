@@ -28,13 +28,13 @@ class BreedingTimings:
     @property
     def max_matings_per_male(self) -> int:
         breeding_days = self.max_breeding_age_days - self.breeder_age_days
-        n_sessions = breeding_days // self.male_moves + 1
+        n_sessions = breeding_days // max(1, self.male_moves) + 1
         return self.max_females_per_male * n_sessions
 
     @property
     def max_litters_per_female(self) -> int:
         breeding_days = self.max_breeding_age_days - self.breeder_age_days
-        return breeding_days // self.days_between_litters + 1
+        return breeding_days // max(1, self.days_between_litters) + 1
 
 
 def calculate_breeding_timeline(
