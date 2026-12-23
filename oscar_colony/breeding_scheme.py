@@ -7,7 +7,8 @@ import numpy as np
 
 logger = logging.getLogger(__name__)
 
-# For ambiguous genotypes, that are still populated. Fill with unknown
+# For genotypes that were recorded, ambiguous (e.g. Tg) or can't be
+# trusted (e.g. from an impossible breeding scheme)
 UNKNOWN_GENOTYPE = "unknown"
 
 

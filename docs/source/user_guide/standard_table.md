@@ -55,4 +55,4 @@ Un-genotyped animals can also be included by leaving the `genotype_offspring` va
 
 ## Unknown genotypes
 
-If a genotype was recorded but can't be trusted (e.g. `Tg`), set the whole value to `unknown` rather than leaving it empty. Animals labelled `unknown` are still counted towards litter size and sex ratio, but not towards genotype totals. Animals with an `unknown` parent genotype are still counted in the line totals, but aren't assigned to a breeding scheme.
+If a genotype was recorded as ambiguous (e.g. `Tg`) or can't be trusted (e.g. it came from an impossible scheme like hom x hom = wt), the value is set to `unknown` rather than rmeoving it from the dataset. Animals labelled `unknown` are still counted towards litter size and sex ratio, but not towards genotype totals. Animals with an `unknown` parent genotype are still counted in the line totals, but aren't assigned to a breeding scheme.

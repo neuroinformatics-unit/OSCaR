@@ -61,7 +61,7 @@ def test_standardise_pyrat_csv(pyrat_csv_name, expected_csv_name, input_type):
             "pyrat-data-forbidden-genotypes.csv",
             "standardised-data-forbidden-genotypes.csv",
             [
-                "Marked 6 invalid genotype row(s) as unknown for these "
+                "Marked 6 ambiguous genotype row(s) as unknown for these "
                 "offspring IDs : ['ID-002', 'ID-003', 'ID-004', 'ID-005', "
                 "'ID-010', 'ID-016']",
                 "3 offspring have no genotype recorded: "
@@ -74,7 +74,7 @@ def test_standardise_pyrat_csv(pyrat_csv_name, expected_csv_name, input_type):
             "pyrat-data-forbidden-genotypes.csv",
             "standardised-data-forbidden-genotypes-plus-wt.csv",
             [
-                "Marked 2 invalid genotype row(s) as unknown for these "
+                "Marked 2 ambiguous genotype row(s) as unknown for these "
                 "offspring IDs : ['ID-003', 'ID-016']",
                 "3 offspring have no genotype recorded: "
                 "['ID-012', 'ID-013', 'ID-014']",
@@ -86,7 +86,7 @@ def test_standardise_pyrat_csv(pyrat_csv_name, expected_csv_name, input_type):
             "pyrat-data-forbidden-genotypes.csv",
             "standardised-data-forbidden-genotypes-minus-wt.csv",
             [
-                "Marked 2 invalid genotype row(s) as unknown for these "
+                "Marked 2 ambiguous genotype row(s) as unknown for these "
                 "offspring IDs : ['ID-003', 'ID-016']",
                 "3 offspring have no genotype recorded: "
                 "['ID-012', 'ID-013', 'ID-014']",

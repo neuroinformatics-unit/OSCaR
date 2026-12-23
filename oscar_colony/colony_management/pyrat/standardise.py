@@ -25,8 +25,8 @@ def standardise_pyrat_csv(
     - standardising column names with a dynamic dict
     - adding columns for the number of mutations per line (n_mutations) and
     a summary of the mutation names (mutations)
-    - Correcting forbidden genotypes like ko/ko, or marking them as unknown
-    like Tg. The wt_plus_or_minus option determines if +/+ or -/- are
+    - Correcting genotypes like ko/ko, or marking ambiguous ones like Tg as
+    unknown. The wt_plus_or_minus option determines if +/+ or -/- are
     converted or marked as unknown.
     - adding summary columns for 'genotype_offspring', 'genotype_father' and
     'genotype_mother' that match the order of 'mutations'.
@@ -327,13 +327,13 @@ def _filter_or_correct_genotypes(
     filtered_data = standard_csv.copy()
     filtered_data.loc[:, genotype_cols] = genotype_data
 
-    invalid_rows = ~allowed_genotypes.all(axis=1)
-    marked_count = invalid_rows.sum()
+    ambiguous_rows = ~allowed_genotypes.all(axis=1)
+    marked_count = ambiguous_rows.sum()
 
     if marked_count > 0:
-        marked_ids = standard_csv.loc[invalid_rows, "ID_offspring"].tolist()
+        marked_ids = standard_csv.loc[ambiguous_rows, "ID_offspring"].tolist()
         logger.info(
-            f"Marked {marked_count} invalid genotype row(s) as unknown for "
+            f"Marked {marked_count} ambiguous genotype row(s) as unknown for "
             f"these offspring IDs : {marked_ids}"
         )
 
