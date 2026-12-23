@@ -43,7 +43,7 @@ def standardise_pyrat_csv(
     wt_plus_or_minus : WildtypeSymbol | None = None
         When WildtypeSymbol.PLUS, +/+ is WT and -/- is HOM. When
         WildtypeSymbol.MINUS, -/- is WT and +/+ is HOM. No input will result in
-        +/+ and -/- being filtered.
+        +/+ and -/- being marked as unknown.
 
     Returns
     -------
@@ -73,7 +73,7 @@ def standardise_pyrat_csv(
 
     standard_df = input_df[required_cols].rename(columns=rename_col_dict)
 
-    standard_df = _filter_or_correct_genotypes(
+    standard_df = _convert_genotypes(
         standard_df, all_genotype_cols_list, wt_plus_or_minus
     )
 
@@ -85,7 +85,7 @@ def standardise_pyrat_csv(
         _make_combined_genotype_columns_for_line, mutation_cols, genotype_cols
     )
 
-    standard_df = _filter_data_input_validity(standard_df)
+    standard_df = _mark_invalid_input_data(standard_df)
 
     standard_df = _collapse_parent_genotype(standard_df)
     standard_df = standard_df.reset_index().drop(
@@ -248,12 +248,12 @@ def _create_mutation_genotype_dicts(
     return mutation_dict, genotype_dict
 
 
-def _filter_or_correct_genotypes(
+def _convert_genotypes(
     standard_csv: pd.DataFrame,
     genotype_cols: list[str],
     wt_plus_or_minus: WildtypeSymbol | None = None,
 ) -> pd.DataFrame:
-    """Correct genotypes so that only wt, het, hom or unknown remain.
+    """Convert genotypes so that only wt, het, hom or unknown remain.
 
     Where possible, this will convert alternative forms to wt/het/hom e.g.
     ko/ko -> hom. If an un-ambiguous conversion isn't possible
@@ -263,7 +263,7 @@ def _filter_or_correct_genotypes(
     Parameters
     ----------
     standard_csv : pd.DataFrame
-        Dataframe to filter
+        Dataframe to convert
     genotype_cols : list[str]
         Names of all genotype columns including offspring, father and mother
     wt_plus_or_minus : WildtypeSymbol | None = None
@@ -324,8 +324,8 @@ def _filter_or_correct_genotypes(
     )
     genotype_data = genotype_data.where(allowed_genotypes, UNKNOWN_GENOTYPE)
 
-    filtered_data = standard_csv.copy()
-    filtered_data.loc[:, genotype_cols] = genotype_data
+    converted_data = standard_csv.copy()
+    converted_data.loc[:, genotype_cols] = genotype_data
 
     ambiguous_rows = ~allowed_genotypes.all(axis=1)
     marked_count = ambiguous_rows.sum()
@@ -337,7 +337,7 @@ def _filter_or_correct_genotypes(
             f"these offspring IDs : {marked_ids}"
         )
 
-    return filtered_data
+    return converted_data
 
 
 def _make_combined_genotype_columns_for_line(
@@ -512,7 +512,7 @@ def _make_combined_genotype_column_for_identifier(
         del line_data[col]
 
 
-def _filter_data_input_validity(standard_df: pd.DataFrame) -> pd.DataFrame:
+def _mark_invalid_input_data(standard_df: pd.DataFrame) -> pd.DataFrame:
     """Marks genotypes in rows containing invalid data as unknown.
 
     Runs _check_data_input_validity on each row. Rows with ambiguous
@@ -523,7 +523,7 @@ def _filter_data_input_validity(standard_df: pd.DataFrame) -> pd.DataFrame:
     Parameters
     ----------
     standard_df : pd.DataFrame
-        DataFrame to filter
+        DataFrame to check
 
     Returns
     -------
