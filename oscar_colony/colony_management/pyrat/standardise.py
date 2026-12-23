@@ -662,18 +662,21 @@ def _is_impossible_breeding_scheme(
         bool of whether or not that row contains an impossible breeding scheme
     """
 
-    # Only processes when offspring is assigned a genotype, and no genotype
-    # is unknown
-    genotypes = [offspring_genotype, mother_genotype, father_genotype]
-    if not pd.isna(offspring_genotype) and UNKNOWN_GENOTYPE not in genotypes:
-        typed_offspring = Genotype.from_string(offspring_genotype)
-        scheme = BreedingScheme(father_genotype, mother_genotype)
-        ratio = scheme.mendelian_ratio()
+    # Only processes when no genotype is missing or unknown
+    genotypes = pd.Series(
+        [offspring_genotype, mother_genotype, father_genotype]
+    )
+    if genotypes.isna().any() or genotypes.eq(UNKNOWN_GENOTYPE).any():
+        return False
 
-        if typed_offspring not in ratio:
-            return True
-        elif ratio[typed_offspring] == 0:
-            return True
+    typed_offspring = Genotype.from_string(offspring_genotype)
+    scheme = BreedingScheme(father_genotype, mother_genotype)
+    ratio = scheme.mendelian_ratio()
+
+    if typed_offspring not in ratio:
+        return True
+    elif ratio[typed_offspring] == 0:
+        return True
 
     return False
 
