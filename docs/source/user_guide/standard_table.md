@@ -22,9 +22,9 @@ Each row represents one animal with columns:
 - `mutation_1` / `mutation_2`...: the names of the mutations for this line (these should be identical, and in the same order, across all animals from the same line)
 
     For all genotype columns below, the number of values is equal to `n_mutations` and is given in the order of the mutation names `mutation_1`, `mutation_2`...:
-- `genotype_offspring`: the genotype of the animal. `wt`, `het`, `hom` or `unknown`.
-- `genotype_father`: the genotype of the animal's father. `wt`, `het`, `hom` or `unknown`.
-- `genotype_mother`: the genotype of the animal's mother. `wt`, `het`, `hom` or `unknown`.
+- `genotype_offspring`: the genotype of the animal. `wt`, `het` or `hom` separated by underscores, or just `unknown`.
+- `genotype_father`: the genotype of the animal's father. `wt`, `het` or `hom` separated by underscores, or just `unknown`.
+- `genotype_mother`: the genotype of the animal's mother. `wt`, `het` or `hom` separated by underscores, or just `unknown`.
 
 ## Mutations
 
@@ -55,4 +55,4 @@ Un-genotyped animals can also be included by leaving the `genotype_offspring` va
 
 ## Unknown genotypes
 
-If a genotype was recorded as ambiguous (e.g. `Tg`) or can't be trusted (e.g. it came from an impossible scheme like hom x hom = wt), the value is set to `unknown` rather than rmeoving it from the dataset. Animals labelled `unknown` are still counted towards litter size and sex ratio, but not towards genotype totals. Animals with an `unknown` parent genotype are still counted in the line totals, but aren't assigned to a breeding scheme.
+If a genotype was recorded as ambiguous (e.g. `Tg`) or can't be trusted (e.g. it came from an impossible scheme like hom x hom = wt), the value is set to `unknown` rather than removing it from the dataset. Animals labelled `unknown` are still counted towards litter size and sex ratio, but not towards genotype totals. Animals with an `unknown` parent genotype are still counted in the line totals, but aren't assigned to a breeding scheme.
