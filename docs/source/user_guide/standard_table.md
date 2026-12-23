@@ -45,7 +45,7 @@ In the example above, all animals had one father and one mother - but OSCaR does
 
 Here we have added one extra column for `ID_mother_2`.
 
-Note: there should still only be one `genotype_mother` and one `genotype_father` column, as the genotypes of all parents of the same sex should be identical. If they are not, then there's no unambiguous way of determining the breeding scheme that animal came from, and the parent genotypes should be set to `unknown` (see below).
+Note: there should still only be one `genotype_mother` and one `genotype_father` column, as the genotypes of all parents of the same sex should be identical. If they are not, then there's no unambiguous way of determining the breeding scheme that animal came from, and the genotype for that sex should be set to `unknown` (see below).
 
 Animals with no mother or father listed should leave the parent ID and genotype values empty. They are still counted in the line totals, but aren't assigned to a breeding scheme.
 

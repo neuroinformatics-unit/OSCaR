@@ -2,7 +2,6 @@ import logging
 import re
 from pathlib import Path
 
-import numpy as np
 import pandas as pd
 
 from oscar_colony.breeding_scheme import (
@@ -515,10 +514,9 @@ def _make_combined_genotype_column_for_identifier(
 def _mark_invalid_input_data(standard_df: pd.DataFrame) -> pd.DataFrame:
     """Marks genotypes in rows containing invalid data as unknown.
 
-    Runs _check_data_input_validity on each row. Rows with ambiguous
-    parentage have their parent genotypes marked as unknown. Rows with an
-    impossible breeding scheme have their offspring and parent genotypes
-    marked as unknown.
+    When parents of the same sex have different genotypes, only the genotypes
+    of that sex are marked as unknown. Rows with an impossible breeding scheme
+    have their offspring and parent genotypes marked as unknown.
 
     Parameters
     ----------
@@ -537,29 +535,40 @@ def _mark_invalid_input_data(standard_df: pd.DataFrame) -> pd.DataFrame:
         regex=r"genotype_father_\d+$"
     ).columns.tolist()
 
-    input_issues = standard_df.apply(
+    for parent, col_names in [
+        ("mother", mother_col_names),
+        ("father", father_col_names),
+    ]:
+        ambiguous_rows = standard_df[col_names].nunique(axis=1) > 1
+        standard_df.loc[ambiguous_rows, col_names] = UNKNOWN_GENOTYPE
+
+        marked_count = ambiguous_rows.sum()
+        if marked_count > 0:
+            marked_ids = standard_df.loc[
+                ambiguous_rows, "ID_offspring"
+            ].tolist()
+            logger.info(
+                f"Marked {marked_count} row(s) with ambiguous {parent} "
+                f"genotypes as unknown for these offspring IDs: {marked_ids}"
+            )
+
+    impossible_rows = standard_df.apply(
         _check_data_input_validity,
         axis=1,
         mother_col_names=mother_col_names,
         father_col_names=father_col_names,
     )
-    invalid_input_data = input_issues.notna()
-    impossible_scheme = input_issues == "impossible"
-
     standard_df.loc[
-        invalid_input_data, mother_col_names + father_col_names
+        impossible_rows,
+        ["genotype_offspring", *mother_col_names, *father_col_names],
     ] = UNKNOWN_GENOTYPE
-    standard_df.loc[impossible_scheme, "genotype_offspring"] = UNKNOWN_GENOTYPE
 
-    marked_count = invalid_input_data.sum()
+    marked_count = impossible_rows.sum()
     if marked_count > 0:
-        marked_ids = standard_df.loc[
-            invalid_input_data, "ID_offspring"
-        ].tolist()
+        marked_ids = standard_df.loc[impossible_rows, "ID_offspring"].tolist()
         logger.info(
-            f"Marked {marked_count} row(s) "
-            "with invalid breeding data as unknown for "
-            f"these offspring IDs: {marked_ids}"
+            f"Marked {marked_count} row(s) with an impossible breeding scheme "
+            f"as unknown for these offspring IDs: {marked_ids}"
         )
 
     return standard_df
@@ -569,13 +578,12 @@ def _check_data_input_validity(
     standardised_df_row: pd.Series,
     mother_col_names: list[str],
     father_col_names: list[str],
-) -> str | None:
+) -> bool:
     """Checks a Dataframe row for common data input errors.
 
-    Takes a row from the standardised df, and runs two functions that test the
-    validity of recorded data. Whether each sex of parent have the same
-    genotype, or whether the breeding scheme is possible. Rows missing a
-    parent can't be checked for an impossible breeding scheme.
+    Takes a row from the standardised df, and tests whether the breeding
+    scheme is possible. Rows missing a parent can't be checked for an
+    impossible breeding scheme.
 
     Parameters
     ----------
@@ -592,9 +600,8 @@ def _check_data_input_validity(
 
     Returns
     -------
-    str | None
-        "ambiguous" or "impossible" when ambiguous parentage or an impossible
-        breeding scheme is detected, otherwise None.
+    bool
+        True when an impossible breeding scheme is detected.
     """
 
     offspring_genotype = standardised_df_row["genotype_offspring"]
@@ -605,19 +612,12 @@ def _check_data_input_validity(
         standardised_df_row[father_col_names].dropna().to_numpy(dtype=object)
     )
 
-    if _is_ambiguous_parentage(mother_genotypes, father_genotypes):
-        logger.info(
-            f"Offspring ID {standardised_df_row.ID_offspring} has "
-            "ambiguous parentage"
-        )
-        return "ambiguous"
-
     if len(mother_genotypes) == 0 or len(father_genotypes) == 0:
         logger.info(
             f"Offspring ID {standardised_df_row.ID_offspring} has a "
             "missing parent"
         )
-        return None
+        return False
 
     mother_genotype = mother_genotypes[0]
     father_genotype = father_genotypes[0]
@@ -629,8 +629,8 @@ def _check_data_input_validity(
             f"Offspring ID {standardised_df_row.ID_offspring} has an "
             "impossible breeding scheme"
         )
-        return "impossible"
-    return None
+        return True
+    return False
 
 
 def _is_impossible_breeding_scheme(
@@ -677,33 +677,6 @@ def _is_impossible_breeding_scheme(
         return True
     elif ratio[typed_offspring] == 0:
         return True
-
-    return False
-
-
-def _is_ambiguous_parentage(
-    mother_genotypes: np.ndarray,
-    father_genotypes: np.ndarray,
-) -> bool:
-    """checks that all same sex genotypes are equal
-
-    Parameters
-    ----------
-    mother_genotypes: np.ndarray
-        an array of genotypes for any number of mothers in the standardised_df
-
-    father_genotypes: np.ndarray
-        an array of genotypes for any number of fathers in the standardised_df
-
-    Returns
-    -------
-    bool
-        True if parent ambiguity detected, False if not.
-    """
-
-    for parent_genotypes in [mother_genotypes, father_genotypes]:
-        if len(set(parent_genotypes)) > 1:
-            return True
 
     return False
 

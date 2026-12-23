@@ -98,8 +98,9 @@ def test_standardise_pyrat_csv(pyrat_csv_name, expected_csv_name, input_type):
             "pyrat-data-forbidden-schemes.csv",
             "standardised-data-forbidden-schemes.csv",
             [
-                "Marked 3 row(s) with invalid breeding data as unknown for "
-                "these offspring IDs: ['ID-008', 'ID-009', 'ID-010']",
+                "Marked 3 row(s) with an impossible breeding scheme as "
+                "unknown for these offspring IDs: ['ID-008', 'ID-009', "
+                "'ID-010']",
             ],
             None,
             id="forbidden schemes",
