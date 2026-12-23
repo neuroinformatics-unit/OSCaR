@@ -1111,10 +1111,19 @@ def test_scheme_number_df(expected_stats_2_mutations):
     pd.testing.assert_frame_equal(number_df, expected_number_df)
 
 
-def test_scheme_genotype_df_no_schemes():
+@pytest.mark.parametrize(
+    "create_df, expected_error",
+    [
+        (LineStatistics.create_n_per_genotype_df, "No genotyped offspring"),
+        (LineStatistics.create_scheme_summary_df, "No breeding schemes"),
+        (LineStatistics.create_scheme_number_df, "No breeding schemes"),
+        (LineStatistics.create_scheme_proportion_df, "No breeding schemes"),
+    ],
+)
+def test_create_df_no_data(create_df, expected_error):
     """
-    Test that a line with no breeding schemes gives empty scheme number and
-    proportion dataframes.
+    Test that creating a dataframe for a line with no genotyped offspring or
+    breeding schemes raises an error.
     """
 
     # All offspring in Line-DE come from an impossible breeding scheme
@@ -1122,8 +1131,8 @@ def test_scheme_genotype_df_no_schemes():
         pooch_data_path("standardised-data-forbidden-schemes.csv")
     )
     line_stats = calculate_historical_stats_for_line(standard_csv, "Line-DE")
-    assert line_stats.create_scheme_number_df().empty
-    assert line_stats.create_scheme_proportion_df().empty
+    with pytest.raises(ValueError, match=expected_error):
+        create_df(line_stats)
 
 
 def test_litter_size_ignores_offspring_with_no_mother():

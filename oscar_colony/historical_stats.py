@@ -58,6 +58,11 @@ class LineStatistics:
         """
 
         n_per_genotype = self.total_n_offspring_per_genotype
+        if len(n_per_genotype) == 0:
+            raise ValueError(
+                f"No genotyped offspring for {self.line_name} found"
+            )
+
         n_per_genotype_df = pd.DataFrame(
             n_per_genotype.items(),
             columns=("Genotype", "N offspring"),
@@ -88,6 +93,9 @@ class LineStatistics:
         pd.DataFrame
             Summary stats for each breeding scheme
         """
+
+        if len(self.stats_per_breeding_scheme) == 0:
+            raise ValueError(f"No breeding schemes for {self.line_name} found")
 
         scheme_summary_rows = []
         for scheme, stats in self.stats_per_breeding_scheme.items():
@@ -184,7 +192,7 @@ class LineStatistics:
         """
 
         if len(self.stats_per_breeding_scheme) == 0:
-            return pd.DataFrame(columns=["Scheme"])
+            raise ValueError(f"No breeding schemes for {self.line_name} found")
 
         scheme_dfs = []
         for scheme, stats in self.stats_per_breeding_scheme.items():
