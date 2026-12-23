@@ -417,17 +417,17 @@ def expected_stats_ungenotyped():
         line_name="Line-AB",
         mutations=["Mut-A", "Mut-B"],
         n_mutations=2,
-        total_n_offspring=10,
-        total_n_genotyped_offspring=7,
-        total_n_sexed_offspring=8,
+        total_n_offspring=16,
+        total_n_genotyped_offspring=9,
+        total_n_sexed_offspring=14,
         total_n_offspring_per_genotype={
             (Genotype.HET, Genotype.WT): 1,
             (Genotype.HET, Genotype.HOM): 4,
-            (Genotype.HET, Genotype.HET): 2,
+            (Genotype.HET, Genotype.HET): 4,
         },
-        total_n_successful_matings=3,
-        average_litter_size=3.333,
-        proportion_male=0.75,
+        total_n_successful_matings=1,
+        average_litter_size=16.0,
+        proportion_male=0.643,
         stats_per_breeding_scheme={
             BreedingScheme("wt_hom", "hom_het"): BreedingSchemeStatistics(
                 n_breeding_pairs=1,
@@ -448,12 +448,12 @@ def expected_stats_ungenotyped():
             BreedingScheme("het_het", "het_het"): BreedingSchemeStatistics(
                 n_breeding_pairs=1,
                 n_successful_matings=1,
-                average_litter_size=3.0,
+                average_litter_size=5.0,
                 proportion_male=1.0,
                 average_n_litters_per_pair=1.0,
-                total_n_offspring=3,
+                total_n_offspring=5,
                 total_n_genotyped_offspring=3,
-                total_n_sexed_offspring=2,
+                total_n_sexed_offspring=4,
                 n_offspring_per_genotype={
                     (Genotype.HET, Genotype.WT): 1,
                     (Genotype.HET, Genotype.HET): 2,
@@ -481,12 +481,14 @@ def expected_stats_ungenotyped():
 
 def test_handling_ungenotyped_individuals_in_stats(expected_stats_ungenotyped):
     """
-    Test that un-genotyped individuals (empty genotype_offspring column)
+    Test that un-genotyped individuals (empty or unknown genotype_offspring)
     are included in totals for litter size calculations, but _excluded_ from
-    totals for genotype proportions.
+    totals for genotype proportions. Offspring with unknown parent genotypes
+    are included in line totals, but not in any breeding scheme.
     """
 
-    # This csv contains 3 un-genotyped individuals
+    # This csv contains 3 un-genotyped individuals, and 6 rows with unknown
+    # genotypes
     standard_csv = pd.read_csv(
         pooch_data_path("standardised-data-forbidden-genotypes.csv")
     )
@@ -503,17 +505,17 @@ def expected_stats_multi_parent_1_mutation():
         line_name="Line-A",
         mutations=["Mut-A"],
         n_mutations=1,
-        total_n_offspring=16,
-        total_n_genotyped_offspring=16,
-        total_n_sexed_offspring=16,
+        total_n_offspring=20,
+        total_n_genotyped_offspring=19,
+        total_n_sexed_offspring=20,
         total_n_offspring_per_genotype={
-            (Genotype.HET,): 8,
-            (Genotype.HOM,): 3,
+            (Genotype.HET,): 9,
+            (Genotype.HOM,): 5,
             (Genotype.WT,): 5,
         },
-        total_n_successful_matings=23,
-        average_litter_size=0.696,
-        proportion_male=0.5625,
+        total_n_successful_matings=21,
+        average_litter_size=0.952,
+        proportion_male=0.6,
         stats_per_breeding_scheme={
             BreedingScheme("hom", "het"): BreedingSchemeStatistics(
                 n_breeding_pairs=6,
@@ -627,18 +629,18 @@ def expected_stats_multi_parent_2_mutations():
         line_name="Line-AB",
         mutations=["Mut-A", "Mut-B"],
         n_mutations=2,
-        total_n_offspring=15,
-        total_n_genotyped_offspring=15,
-        total_n_sexed_offspring=15,
+        total_n_offspring=20,
+        total_n_genotyped_offspring=18,
+        total_n_sexed_offspring=20,
         total_n_offspring_per_genotype={
             (Genotype.WT, Genotype.HET): 3,
             (Genotype.HET, Genotype.WT): 5,
-            (Genotype.HET, Genotype.HET): 5,
-            (Genotype.HOM, Genotype.HET): 2,
+            (Genotype.HET, Genotype.HET): 6,
+            (Genotype.HOM, Genotype.HET): 4,
         },
-        total_n_successful_matings=22,
-        average_litter_size=0.682,
-        proportion_male=0.5333,
+        total_n_successful_matings=20,
+        average_litter_size=1.0,
+        proportion_male=0.6,
         stats_per_breeding_scheme={
             BreedingScheme("wt_het", "het_wt"): BreedingSchemeStatistics(
                 n_breeding_pairs=10,
@@ -772,13 +774,14 @@ def expected_stats_multi_parent_3_mutations():
         line_name="Line-ABC",
         mutations=["Mut-A", "Mut-B", "Mut-C"],
         n_mutations=3,
-        total_n_offspring=16,
-        total_n_genotyped_offspring=16,
-        total_n_sexed_offspring=16,
+        total_n_offspring=20,
+        total_n_genotyped_offspring=18,
+        total_n_sexed_offspring=20,
         total_n_offspring_per_genotype={
             (Genotype.WT, Genotype.WT, Genotype.HOM): 2,
             (Genotype.HOM, Genotype.WT, Genotype.WT): 1,
-            (Genotype.HET, Genotype.HET, Genotype.HET): 3,
+            (Genotype.HOM, Genotype.WT, Genotype.HET): 1,
+            (Genotype.HET, Genotype.HET, Genotype.HET): 4,
             (Genotype.HET, Genotype.HOM, Genotype.HET): 1,
             (Genotype.HET, Genotype.WT, Genotype.WT): 1,
             (Genotype.HET, Genotype.WT, Genotype.HOM): 1,
@@ -788,9 +791,9 @@ def expected_stats_multi_parent_3_mutations():
             (Genotype.HET, Genotype.HET, Genotype.HOM): 1,
             (Genotype.HOM, Genotype.HET, Genotype.WT): 1,
         },
-        total_n_successful_matings=25,
-        average_litter_size=0.64,
-        proportion_male=0.5625,
+        total_n_successful_matings=21,
+        average_litter_size=0.952,
+        proportion_male=0.6,
         stats_per_breeding_scheme={
             BreedingScheme(
                 "wt_wt_het", "het_het_het"
@@ -1106,6 +1109,42 @@ def test_scheme_number_df(expected_stats_2_mutations):
     number_df = number_df.astype({"Scheme": "str"})
 
     pd.testing.assert_frame_equal(number_df, expected_number_df)
+
+
+@pytest.mark.parametrize(
+    "create_df, expected_error",
+    [
+        (LineStatistics.create_n_per_genotype_df, "No genotyped offspring"),
+        (LineStatistics.create_scheme_summary_df, "No breeding schemes"),
+        (LineStatistics.create_scheme_number_df, "No breeding schemes"),
+        (LineStatistics.create_scheme_proportion_df, "No breeding schemes"),
+    ],
+)
+def test_create_df_no_data(create_df, expected_error):
+    """
+    Test that creating a dataframe for a line with no genotyped offspring or
+    breeding schemes raises an error.
+    """
+
+    # All offspring in Line-DE come from an impossible breeding scheme
+    standard_csv = pd.read_csv(
+        pooch_data_path("standardised-data-forbidden-schemes.csv")
+    )
+    line_stats = calculate_historical_stats_for_line(standard_csv, "Line-DE")
+    with pytest.raises(ValueError, match=expected_error):
+        create_df(line_stats)
+
+
+def test_litter_size_ignores_offspring_with_no_mother():
+    """
+    Test that offspring with no mother aren't counted towards litter size.
+    """
+
+    standard_csv = pd.read_csv(
+        pooch_data_path("standardised-data-forbidden-parents.csv")
+    )
+    line_stats = calculate_historical_stats_for_line(standard_csv, "Line-A")
+    assert line_stats.average_litter_size == 0.75
 
 
 def test_scheme_proportion_df(expected_stats_2_mutations):

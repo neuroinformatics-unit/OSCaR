@@ -7,6 +7,10 @@ import numpy as np
 
 logger = logging.getLogger(__name__)
 
+# For genotypes that were recorded, ambiguous (e.g. Tg) or can't be
+# trusted (e.g. from an impossible breeding scheme)
+UNKNOWN_GENOTYPE = "unknown"
+
 
 class Genotype(IntEnum):
     """Genotype status: homozygous (HOM), heterozygous (HET) or WT (wildtype).

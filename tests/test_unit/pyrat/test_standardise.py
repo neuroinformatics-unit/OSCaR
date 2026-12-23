@@ -61,10 +61,9 @@ def test_standardise_pyrat_csv(pyrat_csv_name, expected_csv_name, input_type):
             "pyrat-data-forbidden-genotypes.csv",
             "standardised-data-forbidden-genotypes.csv",
             [
-                "Filtered out 6 invalid genotype row(s) for these offspring "
-                "IDs : ['ID-002', 'ID-003', 'ID-004', 'ID-005', 'ID-010', "
-                "'ID-016'] - "
-                "10 remaining",
+                "Marked 6 ambiguous genotype row(s) as unknown for these "
+                "offspring IDs : ['ID-002', 'ID-003', 'ID-004', 'ID-005', "
+                "'ID-010', 'ID-016']",
                 "3 offspring have no genotype recorded: "
                 "['ID-012', 'ID-013', 'ID-014']",
             ],
@@ -75,9 +74,8 @@ def test_standardise_pyrat_csv(pyrat_csv_name, expected_csv_name, input_type):
             "pyrat-data-forbidden-genotypes.csv",
             "standardised-data-forbidden-genotypes-plus-wt.csv",
             [
-                "Filtered out 2 invalid genotype row(s) for these offspring "
-                "IDs : ['ID-003', 'ID-016'] - "
-                "14 remaining",
+                "Marked 2 ambiguous genotype row(s) as unknown for these "
+                "offspring IDs : ['ID-003', 'ID-016']",
                 "3 offspring have no genotype recorded: "
                 "['ID-012', 'ID-013', 'ID-014']",
             ],
@@ -88,9 +86,8 @@ def test_standardise_pyrat_csv(pyrat_csv_name, expected_csv_name, input_type):
             "pyrat-data-forbidden-genotypes.csv",
             "standardised-data-forbidden-genotypes-minus-wt.csv",
             [
-                "Filtered out 2 invalid genotype row(s) for these offspring "
-                "IDs : ['ID-003', 'ID-016'] - "
-                "14 remaining",
+                "Marked 2 ambiguous genotype row(s) as unknown for these "
+                "offspring IDs : ['ID-003', 'ID-016']",
                 "3 offspring have no genotype recorded: "
                 "['ID-012', 'ID-013', 'ID-014']",
             ],
@@ -101,9 +98,9 @@ def test_standardise_pyrat_csv(pyrat_csv_name, expected_csv_name, input_type):
             "pyrat-data-forbidden-schemes.csv",
             "standardised-data-forbidden-schemes.csv",
             [
-                "Filtered out 3 row(s) with invalid breeding data for these "
-                "offspring IDs: ['ID-008', 'ID-009', 'ID-010']"
-                " - 7 remaining",
+                "Marked 3 row(s) with an impossible breeding scheme as "
+                "unknown for these offspring IDs: ['ID-008', 'ID-009', "
+                "'ID-010']",
             ],
             None,
             id="forbidden schemes",
@@ -112,9 +109,11 @@ def test_standardise_pyrat_csv(pyrat_csv_name, expected_csv_name, input_type):
             "pyrat-data-forbidden-parents.csv",
             "standardised-data-forbidden-parents.csv",
             [
-                "Filtered out 5 row(s) with invalid breeding data for these "
-                "offspring IDs: ['ID-001', 'ID-002', 'ID-003', 'ID-004', "
-                "'ID-005'] - 1 remaining",
+                "Offspring ID ID-001 has a missing parent",
+                "Offspring ID ID-002 has a missing parent",
+                "Offspring ID ID-003 has a missing parent",
+                "Offspring ID ID-004 has a missing parent",
+                "Offspring ID ID-005 has a missing parent",
             ],
             None,
             id="forbidden parents",
@@ -131,7 +130,7 @@ def test_forbidden_data(
     caplog,
 ):
     """
-    Test forbidden data combinations, to make sure they are correctly filtered.
+    Test forbidden data combinations, to make sure they are correctly marked.
 
     1. Test standardisation of dataframe containing forbidden genotypes (e.g.
     +, -, T, Tg, ko/ko), as well as un-genotyped individuals.
@@ -142,11 +141,11 @@ def test_forbidden_data(
     3. Test standardisation of dataframe containing forbidden genotypes where
     the user has specified that -/- is WT (and +/+ is HOM)
 
-    4. Test that impossible breeding schemes are removed from raw data.
+    4. Test that impossible breeding schemes are marked as unknown.
     (e.g. hom x hom parents cannot make wt offspring)
 
-    5. Test that impossible parent schemes are removed. Cases where there are
-    one parent or no parents.
+    5. Test that offspring with one parent or no parents are kept, with the
+    missing parent genotypes left empty.
     """
 
     pyrat_csv_path = pooch_data_path(pyrat_csv_name)

@@ -84,7 +84,7 @@ standard_df = pd.concat(standardised_dfs)
 Some genotypes are ambiguous within PyRAT - the `wt_plus_or_minus` parameter of
 `standardise_pyrat_csv` lets you specify which of +/+ and -/- is wildtype:
 
-- If left blank, all rows containing +/+ or -/- genotypes will be filtered out
+- If left blank, all +/+ or -/- genotypes will be marked as `unknown`
 - `WildtypeSymbol.PLUS`: +/+ genotypes are treated as WT, and -/- as HOM
 - `WildtypeSymbol.MINUS`: -/- genotypes are treated as WT, and +/+ as HOM
 

@@ -2,10 +2,13 @@ import logging
 import re
 from pathlib import Path
 
-import numpy as np
 import pandas as pd
 
-from oscar_colony.breeding_scheme import BreedingScheme, Genotype
+from oscar_colony.breeding_scheme import (
+    UNKNOWN_GENOTYPE,
+    BreedingScheme,
+    Genotype,
+)
 from oscar_colony.colony_management.colony_settings import WildtypeSymbol
 
 logger = logging.getLogger(__name__)
@@ -21,14 +24,16 @@ def standardise_pyrat_csv(
     - standardising column names with a dynamic dict
     - adding columns for the number of mutations per line (n_mutations) and
     a summary of the mutation names (mutations)
-    - Correcting or removing forbidden genotypes like Tg, ko/ko. The
-    wt_plus_or_minus option determines if +/+ or -/- are converted or removed.
+    - Correcting genotypes like ko/ko, or marking ambiguous ones like Tg as
+    unknown. The wt_plus_or_minus option determines if +/+ or -/- are
+    converted or marked as unknown.
     - adding summary columns for 'genotype_offspring', 'genotype_father' and
     'genotype_mother' that match the order of 'mutations'.
     - marking ungenotyped-offspring as NaN in the 'genotype_offspring' column
     - filling any missing genotypes with wildtype
     - removing columns that aren't needed for further processing steps
-    - checking data input validity and removing impossible input data
+    - checking data input validity and marking genotypes from ambiguous
+    parents or impossible breeding schemes as unknown
 
     Parameters
     ----------
@@ -37,7 +42,7 @@ def standardise_pyrat_csv(
     wt_plus_or_minus : WildtypeSymbol | None = None
         When WildtypeSymbol.PLUS, +/+ is WT and -/- is HOM. When
         WildtypeSymbol.MINUS, -/- is WT and +/+ is HOM. No input will result in
-        +/+ and -/- being filtered.
+        +/+ and -/- being marked as unknown.
 
     Returns
     -------
@@ -67,7 +72,7 @@ def standardise_pyrat_csv(
 
     standard_df = input_df[required_cols].rename(columns=rename_col_dict)
 
-    standard_df = _filter_or_correct_genotypes(
+    standard_df = _convert_genotypes(
         standard_df, all_genotype_cols_list, wt_plus_or_minus
     )
 
@@ -79,7 +84,7 @@ def standardise_pyrat_csv(
         _make_combined_genotype_columns_for_line, mutation_cols, genotype_cols
     )
 
-    standard_df = _filter_data_input_validity(standard_df)
+    standard_df = _mark_invalid_input_data(standard_df)
 
     standard_df = _collapse_parent_genotype(standard_df)
     standard_df = standard_df.reset_index().drop(
@@ -242,33 +247,33 @@ def _create_mutation_genotype_dicts(
     return mutation_dict, genotype_dict
 
 
-def _filter_or_correct_genotypes(
+def _convert_genotypes(
     standard_csv: pd.DataFrame,
     genotype_cols: list[str],
     wt_plus_or_minus: WildtypeSymbol | None = None,
 ) -> pd.DataFrame:
-    """Filter or correct rows so that only genotypes of wt, het or hom remain.
+    """Convert genotypes so that only wt, het, hom or unknown remain.
 
     Where possible, this will convert alternative forms to wt/het/hom e.g.
     ko/ko -> hom. If an un-ambiguous conversion isn't possible
-    (like T, Tg, N, +, -), rows that contain these will be removed. Provide the
-    wt_plus_or_minus option to allow -/- and +/+ rows to be converted instead.
+    (like T, Tg, N, +, -), these will be marked as unknown. Provide the
+    wt_plus_or_minus option to allow -/- and +/+ to be converted instead.
 
     Parameters
     ----------
     standard_csv : pd.DataFrame
-        Dataframe to filter
+        Dataframe to convert
     genotype_cols : list[str]
         Names of all genotype columns including offspring, father and mother
     wt_plus_or_minus : WildtypeSymbol | None = None
         When WildtypeSymbol.PLUS, +/+ is WT and -/- is HOM. When
         WildtypeSymbol.MINUS, -/- is WT and +/+ is HOM. No input will result in
-        +/+ and -/- being filtered.
+        +/+ and -/- being marked as unknown.
 
     Returns
     -------
     pd.DataFrame
-        Dataframe with only wt, het or hom in genotype columns
+        Dataframe with only wt, het, hom or unknown in genotype columns
     """
 
     match wt_plus_or_minus:
@@ -310,30 +315,28 @@ def _filter_or_correct_genotypes(
             to_replace=old_genotype, value=new_genotype.name.lower()
         )
 
-    filtered_data = standard_csv.copy()
-    filtered_data.loc[:, genotype_cols] = genotype_data
-
-    # remove rows where any of the genotype values aren't in the allowed set:
+    # mark genotype values that aren't in the allowed set as unknown:
     # wt, het, hom or empty
     allowed_genotypes = (
         genotype_data.isin([genotype.name.lower() for genotype in Genotype])
         | genotype_data.isna()
-    ).all(axis=1)
-    filtered_data = filtered_data.loc[allowed_genotypes, :]
-    filtered_count = len(filtered_data)
-    removed_count = len(standard_csv) - filtered_count
+    )
+    genotype_data = genotype_data.where(allowed_genotypes, UNKNOWN_GENOTYPE)
 
-    if removed_count > 0:
-        dropped_ids = standard_csv.loc[
-            ~allowed_genotypes, "ID_offspring"
-        ].tolist()
+    converted_data = standard_csv.copy()
+    converted_data.loc[:, genotype_cols] = genotype_data
+
+    ambiguous_rows = ~allowed_genotypes.all(axis=1)
+    marked_count = ambiguous_rows.sum()
+
+    if marked_count > 0:
+        marked_ids = standard_csv.loc[ambiguous_rows, "ID_offspring"].tolist()
         logger.info(
-            f"Filtered out {removed_count} invalid genotype row(s) for these "
-            f"offspring IDs : {dropped_ids} - "
-            f"{filtered_count} remaining"
+            f"Marked {marked_count} ambiguous genotype row(s) as unknown for "
+            f"these offspring IDs : {marked_ids}"
         )
 
-    return filtered_data
+    return converted_data
 
 
 def _make_combined_genotype_columns_for_line(
@@ -494,31 +497,36 @@ def _make_combined_genotype_column_for_identifier(
     new_col_name = f"genotype_{identifier_key}"
 
     line_data[new_col_name] = pd.Series(dtype=str)
-    genotyped_rows = ~pivoted_mutations.isna().all(axis=1)
+    genotyped_rows = ~pivoted_mutations[unique_mutations].isna().all(axis=1)
     line_data.loc[genotyped_rows, new_col_name] = pivoted_mutations.loc[
         genotyped_rows, unique_mutations
     ].agg("_".join, axis=1)
+
+    # If any single genotype is unknown, the whole genotype is unknown
+    unknown_rows = (pivoted_mutations == UNKNOWN_GENOTYPE).any(axis=1)
+    line_data.loc[unknown_rows, new_col_name] = UNKNOWN_GENOTYPE
 
     # Drop old mutation / grade columns
     for col in mutation_cols + genotype_cols:
         del line_data[col]
 
 
-def _filter_data_input_validity(standard_df: pd.DataFrame) -> pd.DataFrame:
-    """Removes rows containing invalid data.
+def _mark_invalid_input_data(standard_df: pd.DataFrame) -> pd.DataFrame:
+    """Marks genotypes in rows containing invalid data as unknown.
 
-    Runs _check_data_input_validity on each row, if that returns an issue for
-    a particular row, then that row is removed from the final DataFrame.
+    When parents of the same sex have different genotypes, only the genotypes
+    of that sex are marked as unknown. Rows with an impossible breeding scheme
+    have their offspring and parent genotypes marked as unknown.
 
     Parameters
     ----------
     standard_df : pd.DataFrame
-        DataFrame to filter
+        DataFrame to check
 
     Returns
     -------
     pd.DataFrame
-        filtered DataFrame
+        DataFrame with invalid genotypes marked as unknown
     """
     mother_col_names = standard_df.filter(
         regex=r"genotype_mother_\d+$"
@@ -527,28 +535,43 @@ def _filter_data_input_validity(standard_df: pd.DataFrame) -> pd.DataFrame:
         regex=r"genotype_father_\d+$"
     ).columns.tolist()
 
-    impossible_input_data = standard_df.apply(
+    for parent, col_names in [
+        ("mother", mother_col_names),
+        ("father", father_col_names),
+    ]:
+        ambiguous_rows = standard_df[col_names].nunique(axis=1) > 1
+        standard_df.loc[ambiguous_rows, col_names] = UNKNOWN_GENOTYPE
+
+        marked_count = ambiguous_rows.sum()
+        if marked_count > 0:
+            marked_ids = standard_df.loc[
+                ambiguous_rows, "ID_offspring"
+            ].tolist()
+            logger.info(
+                f"Marked {marked_count} row(s) with ambiguous {parent} "
+                f"genotypes as unknown for these offspring IDs: {marked_ids}"
+            )
+
+    impossible_rows = standard_df.apply(
         _check_data_input_validity,
         axis=1,
         mother_col_names=mother_col_names,
         father_col_names=father_col_names,
     )
+    standard_df.loc[
+        impossible_rows,
+        ["genotype_offspring", *mother_col_names, *father_col_names],
+    ] = UNKNOWN_GENOTYPE
 
-    removed_count = impossible_input_data.sum()
-    filtered_df = standard_df[~impossible_input_data]
-
-    if removed_count > 0:
-        removed_ids = standard_df.loc[
-            impossible_input_data, "ID_offspring"
-        ].tolist()
+    marked_count = impossible_rows.sum()
+    if marked_count > 0:
+        marked_ids = standard_df.loc[impossible_rows, "ID_offspring"].tolist()
         logger.info(
-            f"Filtered out {removed_count} row(s) "
-            "with invalid breeding data for "
-            f"these offspring IDs: {removed_ids} - "
-            f"{len(filtered_df)} remaining"
+            f"Marked {marked_count} row(s) with an impossible breeding scheme "
+            f"as unknown for these offspring IDs: {marked_ids}"
         )
 
-    return filtered_df
+    return standard_df
 
 
 def _check_data_input_validity(
@@ -558,10 +581,9 @@ def _check_data_input_validity(
 ) -> bool:
     """Checks a Dataframe row for common data input errors.
 
-    Takes a row from the standardised df, and runs two functions that test the
-    validity of recorded data. Whether each sex of parent have the same
-    genotype, or whether the breeding scheme is possible. If either of these
-    detect an issue, then this function will flag for removal.
+    Takes a row from the standardised df, and tests whether the breeding
+    scheme is possible. Rows missing a parent can't be checked for an
+    impossible breeding scheme.
 
     Parameters
     ----------
@@ -579,8 +601,7 @@ def _check_data_input_validity(
     Returns
     -------
     bool
-        True when an impossible breeding scheme or ambiguous parentage is
-        detected.
+        True when an impossible breeding scheme is detected.
     """
 
     offspring_genotype = standardised_df_row["genotype_offspring"]
@@ -591,12 +612,12 @@ def _check_data_input_validity(
         standardised_df_row[father_col_names].dropna().to_numpy(dtype=object)
     )
 
-    if _is_ambiguous_parentage(mother_genotypes, father_genotypes):
+    if len(mother_genotypes) == 0 or len(father_genotypes) == 0:
         logger.info(
-            f"Offspring ID {standardised_df_row.ID_offspring} has "
-            "ambiguous parentage"
+            f"Offspring ID {standardised_df_row.ID_offspring} has a "
+            "missing parent"
         )
-        return True
+        return False
 
     mother_genotype = mother_genotypes[0]
     father_genotype = father_genotypes[0]
@@ -641,43 +662,21 @@ def _is_impossible_breeding_scheme(
         bool of whether or not that row contains an impossible breeding scheme
     """
 
-    # Only processes when offspring is assigned a genotype
-    if not pd.isna(offspring_genotype):
-        typed_offspring = Genotype.from_string(offspring_genotype)
-        scheme = BreedingScheme(father_genotype, mother_genotype)
-        ratio = scheme.mendelian_ratio()
+    # Only processes when no genotype is missing or unknown
+    genotypes = pd.Series(
+        [offspring_genotype, mother_genotype, father_genotype]
+    )
+    if genotypes.isna().any() or genotypes.eq(UNKNOWN_GENOTYPE).any():
+        return False
 
-        if typed_offspring not in ratio:
-            return True
-        elif ratio[typed_offspring] == 0:
-            return True
+    typed_offspring = Genotype.from_string(offspring_genotype)
+    scheme = BreedingScheme(father_genotype, mother_genotype)
+    ratio = scheme.mendelian_ratio()
 
-    return False
-
-
-def _is_ambiguous_parentage(
-    mother_genotypes: np.ndarray,
-    father_genotypes: np.ndarray,
-) -> bool:
-    """checks if parent exists and that all same sex genotypes are equal
-
-    Parameters
-    ----------
-    mother_genotypes: np.ndarray
-        an array of genotypes for any number of mothers in the standardised_df
-
-    father_genotypes: np.ndarray
-        an array of genotypes for any number of fathers in the standardised_df
-
-    Returns
-    -------
-    bool
-        True if parent ambiguity detected, False if not.
-    """
-
-    for parent_genotypes in [mother_genotypes, father_genotypes]:
-        if len(set(parent_genotypes)) != 1:
-            return True
+    if typed_offspring not in ratio:
+        return True
+    elif ratio[typed_offspring] == 0:
+        return True
 
     return False
 
